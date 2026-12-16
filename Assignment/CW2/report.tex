@@ -158,6 +158,55 @@ The window is narrow: the five-inverter chain falls below it and the seven-inver
 
 The pulse reaches the latch 14.3\,ps after the clock edge. Adding the latch and output delays gives $t_{cq}=92.3$\,ps for a rising $Q$ (two latch stages) and 79.6\,ps for a falling $Q$, with 10\,fF on $Q$. Data reaches the last gating NAND2 through 10.8\,ps of logic, 3.5\,ps before the pulse, so the setup time is $-3.5$\,ps. The input must remain stable until the pulse ends, giving a hold time of 3.5\,ps plus the pulse width.
 
+\subsection{Schematic simulation}
+NAND2, PTD and JKFF each have a schematic and symbol built only from the NAND2 and inverter cells (Figure~\ref{fig:t2-jkff}). The flip-flop contains its own PTD. All tests use tt, 1.1\,V, 25\,$^\circ$C, the Task~1 clock (100\,MHz, 20\,ps edges) and 10\,fF on each output.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task2/jkff_schematic.png}
+\caption{JK flip-flop schematic in Virtuoso: data gating (left), PTD, cross-coupled latch $X$/$\overline{X}$ and output inverters (right).}
+\label{fig:t2-jkff}
+\end{figure}
+
+\paragraph{NAND2.} With the other input held high, input $A$ (next to the output) gives $t_{pHL}/t_{pLH}=52.2/54.0$\,ps and input $B$ (next to ground) 54.0/56.4\,ps. As predicted, $B$ is the slower input, by 2.2\,ps on average. The worst-case delay of 55.2\,ps is 16\% above the 47.6\,ps hand estimate, similar to the inverter's error. Average supply power is 1.34 and 1.39\,$\mu$W for $A$ and $B$.
+
+\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: its lower bound lies above 28\,ps and its upper bound above 64\,ps. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. The 5-inverter chain is used, in the middle of the measured working range.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/task2/ptd_pulse_3_5_7.png}
+\caption{Pulse $P$ inside the flip-flop for 3-, 5- and 7-inverter delay chains (Virtuoso ViVA).}
+\label{fig:t2-ptd}
+\end{figure}
+
+\paragraph{JK flip-flop.} Figure~\ref{fig:t2-seq} applies hold, set, hold, reset, set, three toggles, reset and hold on ten successive rising edges. Every edge produces the expected state, and with $J=K=1$ each edge toggles $Q$ exactly once. Table~\ref{tab:t2-jkff} compares the timing with the hand estimate. Setup and hold were found by bisection to 1\,ps, using as the limit a clock-to-$Q$ delay 10\% above nominal or any missed or extra toggle. A negative setup time means the data may change after the clock edge.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/task2/jkff_sequence.png}
+\caption{JK flip-flop functional test over ten clock edges (Virtuoso ViVA).}
+\label{fig:t2-seq}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{JK flip-flop timing with 10\,fF on $Q$, theory against schematic simulation.}
+\label{tab:t2-jkff}
+\begin{tabular}{lrr}
+\toprule
+Metric & Theory & Schematic \\
+\midrule
+Pulse width (ps) & 25--30 window & 47.0 \\
+$t_{cq}$, $Q$ rising / falling (ps) & 92.3 / 79.6 & 138.0 / 117.1 \\
+Setup time, set / reset (ps) & $-3.5$ & $-17.0$ / $-14.4$ \\
+Hold time, set / reset (ps) & 50.5 & 38.4 / 40.1 \\
+Power, toggling at 100\,MHz ($\mu$W) & -- & 3.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The measured clock-to-$Q$ delays are about 50\% longer than predicted, mostly because the 47\,ps pulse rises slowly and the step model ignores slopes through six gates. The setup time is more negative than predicted because data needs only to beat the slow pulse edge. The hold time is shorter than the pulse width: once the latch has flipped and holds itself, a late data change no longer matters.
+
 \section{Task 3: Synchronous BCD counter}
 \subsection{Logic design and theoretical timing}
 Four Task 2 JK flip-flops share one clock, so every bit changes on the same rising edge. Table~\ref{tab:t3-states} gives each transition and the JK inputs it requires. A bit that must toggle needs $J=K=1$, one that must hold needs $J=K=0$, and one that already has the target value leaves the other input free.
