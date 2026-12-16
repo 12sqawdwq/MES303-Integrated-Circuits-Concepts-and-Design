@@ -287,6 +287,27 @@ The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF 
 
 Hold time is not a separate risk. The fastest input change after an edge, $K_1=Q_0$, arrives one full $t_{cq}$ later, well after the pulse ends at about 40\,ps.
 
+\subsection{Schematic simulation}
+The counter schematic instantiates the JKFF symbol four times with a shared clock and builds the next-state logic from three NAND2 and three inverter symbols (Figure~\ref{fig:t3-sch}). Each output $Q_3$--$Q_0$ carries 10\,fF. Check and Save reports no errors; the six warnings are the unused $\overline{Q}$ outputs of the first three flip-flops.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task3/bcd_schematic.png}
+\caption{Synchronous BCD counter schematic in Virtuoso: four JK flip-flops (top) and the NAND2/inverter next-state logic (bottom).}
+\label{fig:t3-sch}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/task3/bcd_two_decades.png}
+\caption{Counter outputs at 100\,MHz over 22 clock edges, two full decades (Virtuoso ViVA).}
+\label{fig:t3-count}
+\end{figure}
+
+Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \dots, 9, 0, 1, 2, with the 1001 to 0000 rollover correct both times (Figure~\ref{fig:t3-count}). Separate runs start from each unused state through simulator initial conditions on the latch nodes. Each follows the path predicted in Section~3.1, reaching 0100 or 0000 within two clocks.
+
+Over the ten clocks from one settled 0000 to the next, the counter supply delivers 8.41\,$\mu$W at 100\,MHz, or 84.1\,fJ per count. The shortest working clock period, found by bisection to 5\,ps with 50\% duty cycle and 20\,ps edges, is 206\,ps (4.85\,GHz). The pass criterion is a correct state sampled 10\,ps before every clock edge over two full decades. Spot checks at seven longer periods from 210\,ps to 1.03\,ns also pass. The hand estimate of 131\,ps (7.6\,GHz) is 36\% too short, consistent with the 50\% longer clock-to-$Q$ delay measured on the flip-flop alone.
+
 \section{Conclusion}
 Compare theory, schematic and extracted results. Quantify what the design gains in speed or drive strength and what it costs in area and power.
 
