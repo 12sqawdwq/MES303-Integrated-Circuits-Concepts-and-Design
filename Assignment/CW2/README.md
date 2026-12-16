@@ -28,7 +28,7 @@ Include the resulting `delay.comparison.pdf` with `\includegraphics[width=\linew
 
 ## Report
 
-Install pdfLaTeX with `geometry`, `amsmath`, `booktabs` and `graphicx` (Debian: `texlive-latex-base texlive-latex-recommended`). Replace the prompts in [report.tex](report.tex) with evidence and analysis. Presentation is a [grading criterion](../Assignment_2_Marking_Criteria.pdf), so remove its drafting checklist before submission.
+Install pdfLaTeX with `geometry`, `amsmath`, `booktabs`, `graphicx` and `hyperref` (Debian: `texlive-latex-base texlive-latex-recommended`). Before submission, set `\studentname` and `\studentid` at the top of [report.tex](report.tex). The main text ends at the references; the appendix holds the remaining Virtuoso figures, the PMOS width sweep and a list of the calculation scripts.
 
 ```sh
 pdflatex -halt-on-error report.tex

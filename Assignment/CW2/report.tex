@@ -1,10 +1,40 @@
 \documentclass[12pt,a4paper]{article}
 \usepackage[margin=2cm,includefoot]{geometry}
 \usepackage{amsmath,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+% Fill in before submission.
+\newcommand{\studentname}{Student name}
+\newcommand{\studentid}{Student ID}
 \begin{document}
-\noindent MES303TC \hfill Assignment 2 \quad / \quad Working draft
-\par\bigskip
-{\noindent\LARGE\bfseries From CMOS standard cells to a\\synchronous BCD counter\par}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\large MES303TC Integrated Circuits: Concepts and Design\par}
+\vspace{1cm}
+{\LARGE\bfseries Assignment 2\\[6pt] From CMOS standard cells to a synchronous BCD counter in GPDK045\par}
+\vspace{1.5cm}
+{\large \studentname\\ \studentid\par}
+\vspace{1cm}
+{\large Semester 1, 2026/27\par}
+\vfill
+\begin{minipage}{0.85\linewidth}
+\textbf{Abstract.} A symmetric CMOS inverter and buffer, a NAND2 gate, a pulse transition detector, a pulse-triggered JK flip-flop and a synchronous BCD counter were designed in the 45\,nm GPDK045 process. Each block was sized by hand, simulated at schematic level, laid out, verified with DRC and LVS, extracted and re-simulated. All blocks remain functionally correct after extraction. Parasitics add 6\% to the delay of a single gate but 116\% to the counter's minimum period, because long single-row wiring dominates larger blocks.
+\end{minipage}
+\vspace{2cm}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+The assignment asks for three building blocks in the GPDK045 45\,nm process, taken through the full design flow: schematic, layout, DRC and LVS, parasitic extraction and post-layout simulation. Each later task reuses the cells of the earlier ones, so the report follows the same order and compares theory, schematic and post-layout results at every level.
+
+\paragraph{Tools and process.} Cadence Virtuoso IC23.1 for schematics, symbols and layout; Spectre 23.1 for simulation, viewed in ViVA; PVS 23.1 for DRC and LVS; Quantus 23.1 with the kit's typical QRC data for extraction. All devices are the 1.1\,V standard-threshold \texttt{nmos1v} and \texttt{pmos1v} from the GPDK045 v6.0 kit, with $L=45$\,nm, simulated at the typical corner, 1.1\,V and 25\,$^\circ$C.
+
+\paragraph{Common test conditions.} Inputs switch between 0 and 1.1\,V with 20\,ps linear edges and a 10\,ns period (100\,MHz). Every measured output drives 10\,fF to ground. Propagation delays are measured between 50\% crossings and named by the output direction; rise and fall times are measured between 10\% and 90\% of the supply. Power is the energy delivered by a dedicated supply for the device under test over whole periods, divided by the time. Schematic and post-layout runs use identical testbenches, changing only the netlist view.
+
+\paragraph{Cell conventions.} All layouts share a 3.2\,$\mu$m row with Metal1 supply rails, the N-well boundary at mid-height and a 0.2\,$\mu$m site grid, so cells abut directly. Hand analysis uses device parameters extracted from Spectre and logical effort with the Task~1 inverter as the unit gate. All figures of schematics, layouts, verification results and waveforms are exported from Virtuoso.
 
 \section{Task 1: Inverter and buffer}
 \subsection{Theoretical sizing and predictions}
@@ -387,12 +417,134 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
 
 \paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
 
-\section{Presentation}
-Check each task for labelled schematics, layouts, DRC and LVS results, extraction settings and waveforms with units. Replace the drafting instructions with the final analysis and check the English and figure references.
+\begin{thebibliography}{9}
+\bibitem{weste} N.~H.~E. Weste and D.~M. Harris, \emph{CMOS VLSI Design: A Circuits and Systems Perspective}, 4th ed. Boston, MA: Addison-Wesley, 2011.
+\bibitem{sutherland} I.~Sutherland, B.~Sproull and D.~Harris, \emph{Logical Effort: Designing Fast CMOS Circuits}. San Francisco, CA: Morgan Kaufmann, 1999.
+\bibitem{gpdkref} Cadence Design Systems, \emph{GPDK045 Reference Manual}, rev.~6.0, 2019.
+\bibitem{gpdkdrc} Cadence Design Systems, \emph{GPDK045 Design Rule Manual}, rev.~6.0, 2019.
+\bibitem{gpdkmodel} Accelicon Technologies, \emph{45\,nm PDK Predictive Model Report}, prepared for Cadence Design Systems, 2008.
+\end{thebibliography}
 
 \clearpage
 \ifnum\value{page}>31
   \PackageError{CW2}{Main text exceeds 30 pages}{Shorten the report before submission.}
 \fi
 \appendix
+\section{Additional schematics, layouts and waveforms}
+The figures below complete the evidence for each task. All are exported from Virtuoso.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.3\linewidth]{figures/task1/inv_symbol.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task1/buf_symbol.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task1/invx4_schematic.png}
+\caption{Inverter symbol, buffer symbol and INVX4 schematic (two-finger devices).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.3\linewidth]{figures/task1/inv_std_layout.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task1/invx4_layout.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task1/invx4_drc_lvs_pass.png}
+\caption{Layouts of the abuttable inverter INV\_STD and INVX4, and the INVX4 DRC and LVS summary.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/task1/buf_pre_post_a_fall.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/task1/current_buf_vdd.png}
+\caption{Buffer output for a falling input, schematic and post-layout (left), and buffer supply current (right).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/task2/nand2_schematic.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/task2/nand2_layout.png}
+\caption{NAND2 schematic and layout.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/task2/nand2_tran.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/task2/nand2_drc_lvs_pass.png}
+\caption{NAND2 transient response for each switching input, and its DRC and LVS summary.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task2/ptd_schematic.png}\\[4pt]
+\includegraphics[width=\linewidth]{figures/task2/ptd_layout.png}
+\caption{Pulse transition detector with five delay inverters: schematic and layout.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.3\linewidth]{figures/task2/ptd_symbol.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task2/jkff_symbol.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task2/ptd5_drc_lvs_pass.png}
+\caption{PTD and JK flip-flop symbols, and the PTD DRC and LVS summary.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/task2/jkff_toggle_jk11.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/task2/jkff_pre_post_clkq_fall.png}
+\caption{JK flip-flop with $J=K=1$, one toggle per edge (left), and clock-to-$Q$ for a falling $Q$, schematic and post-layout (right).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/task2/jkff_post_sequence.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/task2/jkff_drc_lvs_pass.png}
+\caption{Post-layout JK flip-flop functional test and the flip-flop DRC and LVS summary.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.32\linewidth]{figures/task3/bcd_illegal_10.png}\hfill
+\includegraphics[width=0.32\linewidth]{figures/task3/bcd_illegal_12.png}\hfill
+\includegraphics[width=0.32\linewidth]{figures/task3/bcd_illegal_14.png}
+\caption{Counter started in unused states 1010, 1100 and 1110; the traces also pass through 1011, 1101 and 1111.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task3/bcd_layout_right.png}\\[4pt]
+\includegraphics[width=0.48\linewidth]{figures/task3/bcd_pre_post_clkq.png}\hfill
+\includegraphics[width=0.3\linewidth]{figures/task3/bcd_symbol.png}
+\caption{Right half of the counter layout, $Q_0$ clock-to-$Q$ before and after extraction, and the counter symbol.}
+\end{figure}
+
+\clearpage
+\section{Post-layout PMOS width sweep for the inverter}
+Each point repeats layout generation, DRC, LVS, extraction and post-layout simulation with $W_n=240$\,nm and a 10\,fF load.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$W_p$ (nm) & $t_{pHL}$ (ps) & $t_{pLH}$ (ps) & Difference (ps) \\
+\midrule
+340 & 59.95 & 62.54 & $-2.59$ \\
+350 & 60.01 & 61.06 & $-1.05$ \\
+360 & 60.07 & 59.45 & 0.62 \\
+370 & 60.13 & 58.13 & 2.00 \\
+400 & 60.32 & 54.53 & 5.79 \\
+410 & 60.38 & 53.45 & 6.93 \\
+420 & 60.44 & 52.41 & 8.03 \\
+430 & 60.50 & 51.43 & 9.07 \\
+440 & 60.56 & 50.48 & 10.08 \\
+450 & 60.62 & 49.58 & 11.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Calculation scripts and data}
+The hand calculations can be reproduced with three Python scripts:
+\begin{itemize}
+\item \texttt{task1\_theory.py}: inverter sizing, delay, power and buffer taper;
+\item \texttt{task2\_theory.py}: NAND2, pulse detector and flip-flop timing;
+\item \texttt{task3\_bcd.py}: counter equations, all 16 state transitions and the critical path.
+\end{itemize}
+The waveforms behind every measurement are saved as CSV files under \texttt{data/}.
 \end{document}
