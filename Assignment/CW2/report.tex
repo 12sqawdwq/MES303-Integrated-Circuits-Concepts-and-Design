@@ -54,7 +54,26 @@ The step model underestimates both delays by about 12\% because the 20\,ps input
 The buffer drives the same 10\,fF load from an input capacitance of one inverter, $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
 \section{Task 2: NAND2, pulse detector and JK flip-flop}
-Show the worst NAND2 input transition and the pulse width at the flip-flop. Check that each active edge produces at most one toggle.
+\subsection{Topology and theoretical timing}
+The analysis uses logical effort with the Task 1 inverter as the unit gate ($C_u=0.587$\,fF, $\tau=2.61$\,ps, $p_{inv}=0.60$).
+
+\paragraph{NAND2.} Two series NMOS transistors must together match the inverter pull-down, so each is $W_n=480$\,nm. The two parallel PMOS transistors keep $W_p=450$\,nm, because only one needs to conduct to pull the output high. Each input then presents $4/3$ of the inverter capacitance ($g=4/3$), and the output carries two PMOS drains and one NMOS drain ($p=1.20$). Driving 10\,fF, the NAND2 delay is $(\tfrac43\times12.8+1.20)\tau=47.6$\,ps. The input on the transistor next to the output switches faster, because the lower transistor has already discharged the internal node; the input next to ground gives the worst case.
+
+\paragraph{Pulse transition detector (PTD).} The clock drives one NAND2 input directly and the other through an odd chain of $n$ inverters, so $\overline{P}=\overline{\mathrm{CLK}\cdot\overline{\mathrm{CLK}}_{delayed}}$ falls only for the chain delay after each rising edge. An output inverter gives the active-high pulse $P$. The ideal pulse widths are 13.4, 21.7 and 30.1\,ps for $n=3$, 5 and 7.
+
+\paragraph{JK flip-flop.} A cross-coupled NAND2 latch holds the state on internal nodes $X$ and $\overline{X}$. Its inputs are
+\begin{equation}
+\overline{S}=\overline{J\cdot\overline{X}\cdot P},\qquad \overline{R}=\overline{K\cdot X\cdot P},
+\end{equation}
+each built as NAND2(INV(NAND2($J$,$\overline{X}$)), $P$) so that only NAND2 and inverter cells are used and $P$ arrives last. Output inverters give $Q=\overline{\overline{X}}$ and $\overline{Q}=\overline{X}$ and isolate the latch from external load. Without them, the 10\,fF load on $X$ slows the latch so much that no pulse width satisfies both bounds below.
+
+A level-triggered JK flip-flop with $J=K=1$ toggles repeatedly while the clock is high, because each new state feeds back to the enabled gates (race-around). The pulse removes this. It must be long enough for the latch to flip and hold, but end before the new state returns to the gating NAND2:
+\begin{equation}
+2\,d_{latch}=25.4\,\text{ps}\;\le\; t_{P}\;\le\; d_{\overline{S}}+d_{latch}+d_{data}=30.1\,\text{ps}.
+\end{equation}
+The window is narrow: the five-inverter chain falls below it and the seven-inverter chain sits at its upper edge. Input slopes and loading shift both bounds, so the chain length is chosen by simulation at the real load.
+
+The pulse reaches the latch 14.3\,ps after the clock edge. Adding the latch and output delays gives $t_{cq}=92.3$\,ps for a rising $Q$ (two latch stages) and 79.6\,ps for a falling $Q$, with 10\,fF on $Q$. Data reaches the last gating NAND2 through 10.8\,ps of logic, 3.5\,ps before the pulse, so the setup time is $-3.5$\,ps. The input must remain stable until the pulse ends, giving a hold time of 3.5\,ps plus the pulse width.
 
 \section{Task 3: Synchronous BCD counter}
 Trace the count through the transition from nine to zero. Explain recovery from illegal states and identify the critical path before and after extraction.
