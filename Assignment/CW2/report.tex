@@ -94,6 +94,48 @@ $V_M$ sits 10\,mV below $V_{DD}/2$ because the PMOS was sized for equal delay ra
 
 The buffer cuts the delay into 10\,fF from 51.9 to 38.8\,ps and the 10--90\% output edge from about 91 to 29\,ps, at 38\% more power. Hand analysis predicted 46.0 and 24.7\,ps. The model is 12\% optimistic for the single inverter but 57\% optimistic for the buffer. At low stage effort the input slope dominates: $N1$ takes 21--22\,ps to swing, as long as the delay predicted for each stage, and the step-input model ignores it. Stage delays measured from $N1$ are 16.1\,ps for the first stage and 22.6\,ps for the second, against 12.0 and 12.7\,ps predicted. Measured power agrees within 4\% of the 1.71\,$\mu$W estimate.
 
+\subsection{Layout, verification and post-layout simulation}
+All cells share a 3.2\,$\mu$m row with 0.4\,$\mu$m Metal1 supply rails, the N-well boundary at 1.6\,$\mu$m and a 0.2\,$\mu$m site grid. Pins are vertical Metal2 bars inset from the cell edges, so neighbouring cells abut and connect on Metal3. The first inverter layout (5.12\,$\mu$m$^2$) runs $A$ and $Y$ to the cell edge and cannot abut, so the buffer uses a compact version with the same transistors (INV\_STD, 0.8$\times$3.2\,$\mu$m) followed by INVX4 (1.0$\times$3.2\,$\mu$m). The abutted buffer occupies 1.8$\times$3.2 = 5.76\,$\mu$m$^2$ (Figure~\ref{fig:t1-buf-layout}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/task1/buf_layout.png}\hfill
+\includegraphics[width=0.36\linewidth]{figures/task1/buf_drc_lvs_pass.png}
+\caption{Buffer layout in Virtuoso (left: INV\_STD, right: INVX4 with two fingers) and the PVS reports: 562 rule checks with 0 DRC results, and LVS MATCH.}
+\label{fig:t1-buf-layout}
+\end{figure}
+
+PVS DRC reports no violations for the inverter, INVX4 and buffer, and PVS LVS matches each layout to its schematic. Quantus extracted resistance and capacitance with the kit's typical QRC data. Post-layout simulation uses the schematic testbenches unchanged (Table~\ref{tab:t1-post}, Figure~\ref{fig:t1-buf-post}).
+
+\begin{table}[h]
+\centering
+\caption{Theory, schematic and post-layout results with a 10\,fF load.}
+\label{tab:t1-post}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Theory & Schematic & Post-layout \\
+\midrule
+INV $t_{pHL}$ / $t_{pLH}$ (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 \\
+INV rise / fall time (ps) & -- & 92.2 / 89.9 & 87.0 / 105.6 \\
+INV power ($\mu$W) & 1.25 & 1.28 & 1.32 \\
+BUF $t_{pHL}$ / $t_{pLH}$ (ps) & 24.7 / 24.7 & 39.5 / 38.1 & 48.1 / 49.4 \\
+BUF rise / fall time (ps) & -- & 28.9 / 28.7 & 32.3 / 34.7 \\
+BUF power ($\mu$W) & 1.71 & 1.77 & 2.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/task1/buf_pre_post_a_rise.png}
+\caption{Buffer output for a rising input, schematic (purple) and post-layout (red), from Virtuoso ViVA.}
+\label{fig:t1-buf-post}
+\end{figure}
+
+Extraction slows the buffer by 26\% ($t_{pd}$ 38.8 to 48.7\,ps) and raises its power by 14\%. Wiring and drawn diffusion add capacitance at every node, including $N1$, where the small first stage drives a fourfold load. The buffer stays symmetric to 1.4\,ps after extraction.
+
+The inverter behaves differently. Its average delay rises only 6\%, but the falling output slows by 8.5\,ps while the rising output speeds up by 2.1\,ps, leaving an 11\,ps imbalance. The rising edge is faster most likely because the drawn PMOS drain area is smaller than the default assumed in the schematic netlist. Sweeping the PMOS width with layout, DRC, LVS and extraction repeated at each step shows that $t_{pHL}$ hardly depends on $W_p$ (59.9--60.6\,ps from 340 to 450\,nm), while $t_{pLH}$ falls from 62.5 to 49.6\,ps. The post-layout delays balance between 350 and 360\,nm, and 360\,nm gives a 0.6\,ps difference. The 450\,nm design is kept so that every comparison uses the same transistors. A cell meant to be symmetric after layout should instead be sized from extracted results, here 360\,nm.
+
 \section{Task 2: NAND2, pulse detector and JK flip-flop}
 \subsection{Topology and theoretical timing}
 The analysis uses logical effort with the Task 1 inverter as the unit gate ($C_u=0.587$\,fF, $\tau=2.61$\,ps, $p_{inv}=0.60$).
