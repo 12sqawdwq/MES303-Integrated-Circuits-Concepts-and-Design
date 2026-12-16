@@ -76,7 +76,46 @@ The window is narrow: the five-inverter chain falls below it and the seven-inver
 The pulse reaches the latch 14.3\,ps after the clock edge. Adding the latch and output delays gives $t_{cq}=92.3$\,ps for a rising $Q$ (two latch stages) and 79.6\,ps for a falling $Q$, with 10\,fF on $Q$. Data reaches the last gating NAND2 through 10.8\,ps of logic, 3.5\,ps before the pulse, so the setup time is $-3.5$\,ps. The input must remain stable until the pulse ends, giving a hold time of 3.5\,ps plus the pulse width.
 
 \section{Task 3: Synchronous BCD counter}
-Trace the count through the transition from nine to zero. Explain recovery from illegal states and identify the critical path before and after extraction.
+\subsection{Logic design and theoretical timing}
+Four Task 2 JK flip-flops share one clock, so every bit changes on the same rising edge. Table~\ref{tab:t3-states} gives each transition and the JK inputs it requires. A bit that must toggle needs $J=K=1$, one that must hold needs $J=K=0$, and one that already has the target value leaves the other input free.
+
+\begin{table}[h]
+\centering
+\caption{BCD state transitions and JK inputs ($Q_3$ is the most significant bit).}
+\label{tab:t3-states}
+\begin{tabular}{cccccc}
+\toprule
+State & Next & $J_3K_3$ & $J_2K_2$ & $J_1K_1$ & $J_0K_0$ \\
+\midrule
+0000 & 0001 & 00 & 00 & 00 & 11 \\
+0001 & 0010 & 01 & 00 & 11 & 11 \\
+0010 & 0011 & 00 & 00 & 00 & 11 \\
+0011 & 0100 & 01 & 11 & 11 & 11 \\
+0100 & 0101 & 00 & 00 & 00 & 11 \\
+0101 & 0110 & 01 & 00 & 11 & 11 \\
+0110 & 0111 & 00 & 00 & 00 & 11 \\
+0111 & 1000 & 11 & 11 & 11 & 11 \\
+1000 & 1001 & 00 & 00 & 00 & 11 \\
+1001 & 0000 & 01 & 00 & 01 & 11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table lists the inputs that the chosen equations produce, with every free entry filled in. Treating states 1010 to 1111 as don't-cares in the Karnaugh maps gives
+\begin{equation}
+J_0=K_0=1,\quad J_1=Q_0\overline{Q_3},\quad K_1=Q_0,\quad J_2=K_2=Q_1Q_0,\quad J_3=Q_2Q_1Q_0,\quad K_3=Q_0.
+\end{equation}
+$Q_0$ toggles on every edge. $\overline{Q_3}$ in $J_1$ stops the count from 1001 reaching 1010; at that edge $K_3=Q_0=1$ clears $Q_3$, so 1001 returns to 0000. Every product uses the Task 2 cells: a two-input AND is a NAND2 followed by an inverter, $\overline{Q_3}$ comes from the flip-flop's $\overline{Q}$ output, and $J_3$ reuses the $J_2$ node as $J_3=Q_2\cdot J_2$. The logic needs three NAND2 gates and three inverters.
+
+The six unused states cannot lock up. Each reaches a legal state within two clocks:
+\begin{center}
+1010\,$\to$\,1011\,$\to$\,0100, \quad 1100\,$\to$\,1101\,$\to$\,0100, \quad 1110\,$\to$\,1111\,$\to$\,0000.
+\end{center}
+States 1011, 1101 and 1111 recover in one clock. A script applies the JK equations to all 16 states and checks every transition in the table.
+
+The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF test load, and ends at $J_3$, through NAND2, inverter (driving $J_2$, $K_2$ and the $J_3$ gate), NAND2 and inverter. With the Task 2 model, $t_{cq}=106.2$\,ps for this load, the logic takes 28.5\,ps and the setup time is $-3.5$\,ps. The minimum period is therefore 131.3\,ps, so $f_{max}=7.6$\,GHz. This step-input estimate is an upper bound; Task 1 already showed 12\% slower gates with 20\,ps edges, and the flip-flop pulse window may force a longer cycle.
+
+Hold time is not a separate risk. The fastest input change after an edge, $K_1=Q_0$, arrives one full $t_{cq}$ later, well after the pulse ends at about 40\,ps.
 
 \section{Conclusion}
 Compare theory, schematic and extracted results. Quantify what the design gains in speed or drive strength and what it costs in area and power.
