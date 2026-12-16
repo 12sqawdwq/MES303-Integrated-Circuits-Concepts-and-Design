@@ -14,6 +14,8 @@ Use [uv](https://docs.astral.sh/uv/) to run Python with the NumPy and Matplotlib
 uv run --with numpy --with matplotlib python -c 'from compare import delay_ps, switching_uw; print(delay_ps(10, 10), switching_uw(0.5, 10, 1, 100))'
 ```
 
+Run `python3 task1_theory.py` for the Task 1 sizing, delay, power and buffer taper calculations. It uses only the standard library and the device data in [gpdk045.md](gpdk045.md).
+
 This illustrative RC step reaches 50% in 69.31 ps (10 kΩ, 10 fF). Charging 10 fF at 1 V with 0.5 rising transitions per cycle at 100 MHz uses 0.5 µW. These are unit checks, not GPDK045 measurements.
 
 For each metric, export a CSV with the exact header `Case,Theory,Schematic,Post-layout`. Use one row per matched test case, with a label and three numeric values in the same unit. For example, `Example,10,11,13` is a synthetic plotting check. Never use zero for missing measurements.
