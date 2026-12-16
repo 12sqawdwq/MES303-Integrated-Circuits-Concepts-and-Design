@@ -4,6 +4,8 @@ MES303TC《集成电路：概念与设计》课程学习资料与中文图文笔
 
 **开始阅读：[第一周学习笔记目录](Week_One/学习笔记/README.md)**
 
+[Assignment 2: calculations and report](Assignment/CW2/README.md)
+
 | 周次 | 讲次 | 主题 | 笔记入口 |
 |---|---|---|---|
 | Week One | Lecture 1–4 | 课程导论与 VLSI 发展、MOS 器件与制造工艺、电路与版图、CMOS 晶体管理论 | [Week_One/学习笔记](Week_One/学习笔记/README.md) |

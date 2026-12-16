@@ -1,0 +1,29 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm,includefoot]{geometry}
+\usepackage{amsmath,booktabs,graphicx}
+\begin{document}
+\noindent MES303TC \hfill Assignment 2 \quad / \quad Working draft
+\par\bigskip
+{\noindent\LARGE\bfseries From CMOS standard cells to a\\synchronous BCD counter\par}
+
+\section{Task 1: Inverter and buffer}
+Compare the two propagation delays at the same load. Show how the selected widths affect switching symmetry, drive strength and power.
+
+\section{Task 2: NAND2, pulse detector and JK flip-flop}
+Show the worst NAND2 input transition and the pulse width at the flip-flop. Check that each active edge produces at most one toggle.
+
+\section{Task 3: Synchronous BCD counter}
+Trace the count through the transition from nine to zero. Explain recovery from illegal states and identify the critical path before and after extraction.
+
+\section{Conclusion}
+Compare theory, schematic and extracted results. Quantify what the design gains in speed or drive strength and what it costs in area and power.
+
+\section{Presentation}
+Check each task for labelled schematics, layouts, DRC and LVS results, extraction settings and waveforms with units. Replace the drafting instructions with the final analysis and check the English and figure references.
+
+\clearpage
+\ifnum\value{page}>31
+  \PackageError{CW2}{Main text exceeds 30 pages}{Shorten the report before submission.}
+\fi
+\appendix
+\end{document}

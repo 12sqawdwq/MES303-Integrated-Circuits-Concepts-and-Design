@@ -2,7 +2,7 @@
 
 来源：[Assignment_2.pdf](Assignment_2.pdf)（1 页）· [Assignment_2_Marking_Criteria.pdf](Assignment_2_Marking_Criteria.pdf)（2 页，Sem 1 2026/27）。
 
-[返回仓库首页](../README.md)
+[返回仓库首页](../README.md) · [CW2 calculations and report](CW2/README.md)
 
 > **声明**：本页是面向 `Assignment 2` 的**中文学习指南与工程自查清单**，用于梳理设计流程、物理约束与评分细则，**不是可直接提交的实验报告**。请独立完成 Cadence 仿真、版图绘制与报告撰写，并遵守课程学术诚信规范。
 
