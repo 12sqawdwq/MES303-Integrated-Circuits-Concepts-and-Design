@@ -308,6 +308,51 @@ Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \do
 
 Over the ten clocks from one settled 0000 to the next, the counter supply delivers 8.41\,$\mu$W at 100\,MHz, or 84.1\,fJ per count. The shortest working clock period, found by bisection to 5\,ps with 50\% duty cycle and 20\,ps edges, is 206\,ps (4.85\,GHz). The pass criterion is a correct state sampled 10\,ps before every clock edge over two full decades. Spot checks at seven longer periods from 210\,ps to 1.03\,ns also pass. The hand estimate of 131\,ps (7.6\,GHz) is 36\% too short, consistent with the 50\% longer clock-to-$Q$ delay measured on the flip-flop alone.
 
+\subsection{Layout, verification and post-layout simulation}
+The counter places the four flip-flops and the next-state logic in one 3.2\,$\mu$m row, 71.6\,$\mu$m long (229.1\,$\mu$m$^2$), with eleven shared nets on Metal3 tracks above the cells (Figure~\ref{fig:t3-layout}). PVS DRC reports no results, LVS matches, and Quantus extracts the layout without errors.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task3/bcd_layout.png}\\[4pt]
+\includegraphics[width=\linewidth]{figures/task3/bcd_layout_left.png}\\[4pt]
+\includegraphics[width=0.4\linewidth]{figures/task3/bcd_drc_lvs_pass.png}
+\caption{BCD counter layout in Virtuoso: the full 71.6\,$\mu$m row (top), its left half enlarged (middle), and the PVS DRC and LVS summary (bottom).}
+\label{fig:t3-layout}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{BCD counter: theory, schematic and post-layout results.}
+\label{tab:t3-post}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Theory & Schematic & Post-layout \\
+\midrule
+Count sequence and rollover & -- & correct & correct \\
+Recovery from 1010--1111 & $\le 2$ clocks & $\le 2$ clocks & $\le 2$ clocks \\
+Minimum clock period (ps) & 131 & 206 & 445 \\
+Maximum frequency (GHz) & 7.6 & 4.85 & 2.25 \\
+$Q_0$ clock-to-$Q$, rising / falling (ps) & 106 / -- & 149 / 127 & 299 / 289 \\
+$Q_3$ clock-to-$Q$, rising / falling (ps) & -- & 139 / 117 & 249 / 226 \\
+Average power at 100\,MHz ($\mu$W) & -- & 8.41 & 16.36 \\
+Energy per count (fJ) & -- & 84.1 & 163.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/task3/bcd_post_two_decades.png}
+\caption{Post-layout counter outputs at 100\,MHz over two decades (Virtuoso ViVA). Short spikes on $Q_0$ at each clock edge are capacitive coupling from the clock.}
+\label{fig:t3-post}
+\end{figure}
+
+The extracted counter still counts two full decades correctly and recovers from every unused state along the predicted paths (Figure~\ref{fig:t3-post}). Extraction roughly doubles the clock-to-$Q$ delays, more than the 75\% seen in the stand-alone flip-flop, because each output now also drives long Metal3 nets to the next-state logic. The maximum frequency falls from 4.85 to 2.25\,GHz, and the energy per count almost doubles to 164\,fJ. Each flip-flop's internal pulse generator and wiring now switch a much larger capacitance on every clock edge.
+
+The clock reaches the four flip-flops within 0.26\,ps of each other. The clock input is driven by an ideal source, so this skew reflects only wire resistance and capacitance; a real clock buffer would add delay but the short, shared net would keep the spread small.
+
+Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.1\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Routing $Q_0$ on a different track or shielding the clock net would remove them.
+
 \section{Conclusion}
 Compare theory, schematic and extracted results. Quantify what the design gains in speed or drive strength and what it costs in area and power.
 
