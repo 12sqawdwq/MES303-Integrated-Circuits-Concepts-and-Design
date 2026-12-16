@@ -4,6 +4,8 @@ Run the following commands from `Assignment/CW2`. The [brief](../Assignment_2.pd
 
 Use the [cell and measurement conventions](conventions.md) for every task. Keep each issue in one tested commit and push it separately.
 
+Set up the [GPDK045 environment](gpdk045.md) before sizing devices. It records the verified tools, kit limits and a reference inverter.
+
 ## Calculations and plots
 
 Use [uv](https://docs.astral.sh/uv/) to run Python with the NumPy and Matplotlib dependencies declared in [compare.py](compare.py). Use Python truth tables for functional checks of the JK and BCD logic. Verify pulse widths and timing in Spectre.
