@@ -53,6 +53,47 @@ The step model underestimates both delays by about 12\% because the 20\,ps input
 
 The buffer drives the same 10\,fF load from an input capacitance of one inverter, $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
+\subsection{Schematic simulation}
+Each cell has its own schematic and symbol, and the buffer instantiates the inverter symbol followed by a 4$\times$ inverter (INVX4, two fingers of 480\,nm NMOS and 900\,nm PMOS). The testbenches use the symbols with a 10\,fF output load, the Task~1 transient stimulus and a dedicated supply for the device under test. Drain and source areas follow the model defaults for each width. Figure~\ref{fig:t1-vtc} shows the DC transfer curves and Table~\ref{tab:t1-pre} the extracted figures. $V_{IL}$ and $V_{IH}$ are the points where the gain magnitude is 1.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task1/vtc_inv_buf.png}
+\caption{DC transfer curves of the inverter (red) and buffer (yellow) from Virtuoso ViVA, with the $V_{out}=V_{in}$ line (green). Both switch at $V_M=0.540$\,V.}
+\label{fig:t1-vtc}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Schematic simulation, tt, 1.1\,V, 25\,$^\circ$C, 10\,fF load, second cycle.}
+\label{tab:t1-pre}
+\begin{tabular}{lrr}
+\toprule
+Metric & INV & BUF \\
+\midrule
+$V_M$ (V) & 0.540 & 0.540 \\
+$V_{IL}$ / $V_{IH}$ (V) & 0.487 / 0.596 & 0.532 / 0.548 \\
+$NM_L$ / $NM_H$ (V) & 0.487 / 0.504 & 0.532 / 0.552 \\
+Peak gain magnitude & 20 & 331 \\
+$t_{pHL}$ / $t_{pLH}$ (ps) & 52.1 / 51.7 & 39.5 / 38.1 \\
+$t_{pd}$ (ps) & 51.9 & 38.8 \\
+Rise / fall time, 10--90\% (ps) & 92.2 / 89.9 & 28.9 / 28.7 \\
+Average supply power ($\mu$W) & 1.28 & 1.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$V_M$ sits 10\,mV below $V_{DD}/2$ because the PMOS was sized for equal delay rather than equal DC current. The buffer multiplies the gains of its two stages, so its transition region narrows to 16\,mV and both noise margins approach $V_M$ and $V_{DD}-V_M$. The rise and fall delays of each cell differ by less than 1.5\,ps, so no further width tuning was needed.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task1/tran_buf_a_rise.png}
+\caption{Buffer response to a rising input $A$ (red): internal node $N1$ (yellow) and output $Y$ (green), from Virtuoso ViVA.}
+\label{fig:t1-buf}
+\end{figure}
+
+The buffer cuts the delay into 10\,fF from 51.9 to 38.8\,ps and the 10--90\% output edge from about 91 to 29\,ps, at 38\% more power. Hand analysis predicted 46.0 and 24.7\,ps. The model is 12\% optimistic for the single inverter but 57\% optimistic for the buffer. At low stage effort the input slope dominates: $N1$ takes 21--22\,ps to swing, as long as the delay predicted for each stage, and the step-input model ignores it. Stage delays measured from $N1$ are 16.1\,ps for the first stage and 22.6\,ps for the second, against 12.0 and 12.7\,ps predicted. Measured power agrees within 4\% of the 1.71\,$\mu$W estimate.
+
 \section{Task 2: NAND2, pulse detector and JK flip-flop}
 \subsection{Topology and theoretical timing}
 The analysis uses logical effort with the Task 1 inverter as the unit gate ($C_u=0.587$\,fF, $\tau=2.61$\,ps, $p_{inv}=0.60$).
