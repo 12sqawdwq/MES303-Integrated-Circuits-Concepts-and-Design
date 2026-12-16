@@ -208,7 +208,7 @@ Power, toggling at 100\,MHz ($\mu$W) & -- & 3.57 \\
 The measured clock-to-$Q$ delays are about 50\% longer than predicted, mostly because the 47\,ps pulse rises slowly and the step model ignores slopes through six gates. The setup time is more negative than predicted because data needs only to beat the slow pulse edge. The hold time is shorter than the pulse width: once the latch has flipped and holds itself, a late data change no longer matters.
 
 \subsection{Layout, verification and post-layout simulation}
-The layouts reuse the Task~1 row and abut leaf cells hierarchically: NAND2 is 1.2\,$\mu$m wide (3.84\,$\mu$m$^2$), the PTD with five inverters 6.0\,$\mu$m (19.2\,$\mu$m$^2$) and the JK flip-flop 16.4\,$\mu$m (52.5\,$\mu$m$^2$), placed in a single row (Figure~\ref{fig:t2-layout}). All three pass PVS DRC with no results and LVS with MATCH on the first run, and Quantus extracts them without errors.
+The layouts reuse the Task~1 row and abut leaf cells hierarchically. NAND2 is 1.2\,$\mu$m wide (3.84\,$\mu$m$^2$), the five-inverter PTD 6.0\,$\mu$m (19.2\,$\mu$m$^2$), and the JK flip-flop 16.4\,$\mu$m (52.5\,$\mu$m$^2$) in a single row (Figure~\ref{fig:t2-layout}). All three pass PVS DRC with no results and LVS with MATCH on the first run, and Quantus extracts them without errors.
 
 \begin{figure}[h]
 \centering
@@ -354,7 +354,38 @@ The clock reaches the four flip-flops within 0.26\,ps of each other. The clock i
 Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.1\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Routing $Q_0$ on a different track or shielding the clock net would remove them.
 
 \section{Conclusion}
-Compare theory, schematic and extracted results. Quantify what the design gains in speed or drive strength and what it costs in area and power.
+Every block, from the inverter to the BCD counter, is functionally correct after extraction, passes DRC and LVS, and matches its hand-derived logic. The numbers that matter for design are how far each level of the hierarchy moves from theory to schematic to layout, and what each gain in speed costs.
+
+\begin{table}[h]
+\centering
+\caption{Summary of theory, schematic and post-layout results (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF loads). Power is the average at 100\,MHz, schematic $\to$ post-layout.}
+\label{tab:summary}
+\begin{tabular}{lrrrrr}
+\toprule
+Block & Area & \multicolumn{3}{c}{Delay or period (ps)} & Power \\
+ & ($\mu$m$^2$) & Theory & Schematic & Layout & ($\mu$W) \\
+\midrule
+INV, $t_{pd}$ & 5.12 & 46.0 & 51.9 & 55.1 & 1.28 $\to$ 1.32 \\
+NAND2, worst $t_{pd}$ & 3.84 & 47.6 & 55.2 & 59.2 & 1.39 $\to$ 1.45 \\
+BUF (1$\times$--4$\times$), $t_{pd}$ & 5.76 & 24.7 & 38.8 & 48.7 & 1.77 $\to$ 2.02 \\
+JKFF, $t_{cq}$ ($Q$ rising) & 52.5 & 92.3 & 138 & 241 & 3.57 $\to$ 5.87 \\
+BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{data/summary_delay.comparison.pdf}
+\caption{Theory, schematic and post-layout delay for each block in Table~\ref{tab:summary}.}
+\label{fig:summary}
+\end{figure}
+
+\paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio is 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the counter period (Figure~\ref{fig:summary}). Power follows the same order: $+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%. The single cells have only local Metal1 wiring, so extraction adds a few percent. The flip-flop (16.4\,$\mu$m) and counter (71.6\,$\mu$m) each lay out as one long row, so feedback, pulse and output nets cross most of the cell, and the flip-flop's pulse generator doubles its pulse width because every chain inverter drives extra wire. The counter compounds this with long Metal3 nets to the next-state logic and introduces clock coupling onto $Q_0$. Packing the flip-flop into two rows, placing the next-state logic beside the flip-flops it feeds, shielding the clock and buffering long nets would recover much of this loss.
+
+\paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 12\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
+
+\paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
 
 \section{Presentation}
 Check each task for labelled schematics, layouts, DRC and LVS results, extraction settings and waveforms with units. Replace the drafting instructions with the final analysis and check the English and figure references.
