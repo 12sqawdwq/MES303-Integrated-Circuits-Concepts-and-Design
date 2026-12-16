@@ -207,6 +207,44 @@ Power, toggling at 100\,MHz ($\mu$W) & -- & 3.57 \\
 
 The measured clock-to-$Q$ delays are about 50\% longer than predicted, mostly because the 47\,ps pulse rises slowly and the step model ignores slopes through six gates. The setup time is more negative than predicted because data needs only to beat the slow pulse edge. The hold time is shorter than the pulse width: once the latch has flipped and holds itself, a late data change no longer matters.
 
+\subsection{Layout, verification and post-layout simulation}
+The layouts reuse the Task~1 row and abut leaf cells hierarchically: NAND2 is 1.2\,$\mu$m wide (3.84\,$\mu$m$^2$), the PTD with five inverters 6.0\,$\mu$m (19.2\,$\mu$m$^2$) and the JK flip-flop 16.4\,$\mu$m (52.5\,$\mu$m$^2$), placed in a single row (Figure~\ref{fig:t2-layout}). All three pass PVS DRC with no results and LVS with MATCH on the first run, and Quantus extracts them without errors.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/task2/jkff_layout.png}
+\caption{JK flip-flop layout in Virtuoso: one 3.2\,$\mu$m row of abutted inverter, NAND2 and PTD cells, with Metal3 routing between them.}
+\label{fig:t2-layout}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Task 2 schematic and post-layout results (10\,fF on each output).}
+\label{tab:t2-post}
+\begin{tabular}{lrr}
+\toprule
+Metric & Schematic & Post-layout \\
+\midrule
+NAND2 input $A$, $t_{pHL}$ / $t_{pLH}$ (ps) & 52.2 / 54.0 & 60.6 / 54.1 \\
+NAND2 input $B$, $t_{pHL}$ / $t_{pLH}$ (ps) & 54.0 / 56.4 & 62.2 / 56.1 \\
+Pulse width inside the flip-flop (ps) & 47.0 & 93.8--99.0 \\
+JKFF $t_{cq}$, $Q$ rising / falling (ps) & 138 / 117 & 241 / 211 \\
+JKFF setup, set / reset (ps) & $-17.0$ / $-14.4$ & $-37.2$ / $-21.4$ \\
+JKFF hold, set / reset (ps) & 38.4 / 40.1 & 89.4 / 99.9 \\
+JKFF power, toggling / ten-edge test ($\mu$W) & 3.57 / 2.55 & 5.87 / 4.28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/task2/jkff_pre_post_clkq_rise.png}
+\caption{Clock-to-$Q$ for a rising $Q$: schematic (purple) and post-layout (red), from Virtuoso ViVA.}
+\label{fig:t2-post}
+\end{figure}
+
+The NAND2 behaves like the inverter after extraction: the falling output slows by about 8\,ps and the rising output barely changes. The flip-flop changes much more (Table~\ref{tab:t2-post}, Figure~\ref{fig:t2-post}). Its clock-to-$Q$ delay rises by about 75\%, and the pulse roughly doubles to 96\,ps because every inverter in the delay chain now drives wire capacitance as well as the next gate. The single-row layout makes this worse: the feedback nets from $X$ and $\overline{X}$ and the pulse net run across most of the 16.4\,$\mu$m cell. The flip-flop still passes all ten functional edges after extraction with exactly one toggle per edge for $J=K=1$, so the wider pulse remains inside the race-free range. The price is a 64\% increase in toggling power and a hold time that more than doubles. A two-row layout with the latch beside the gating logic would shorten these nets.
+
 \section{Task 3: Synchronous BCD counter}
 \subsection{Logic design and theoretical timing}
 Four Task 2 JK flip-flops share one clock, so every bit changes on the same rising edge. Table~\ref{tab:t3-states} gives each transition and the JK inputs it requires. A bit that must toggle needs $J=K=1$, one that must hold needs $J=K=0$, and one that already has the target value leaves the other input free.
