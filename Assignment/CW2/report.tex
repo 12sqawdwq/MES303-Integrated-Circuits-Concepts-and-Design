@@ -417,6 +417,9 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
 
 \paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
 
+% Private submodule with foundry data; the public build omits this section.
+\IfFileExists{gf45spclo/gf45spclo.tex}{\input{gf45spclo/gf45spclo.tex}}{}
+
 \begin{thebibliography}{9}
 \bibitem{weste} N.~H.~E. Weste and D.~M. Harris, \emph{CMOS VLSI Design: A Circuits and Systems Perspective}, 4th ed. Boston, MA: Addison-Wesley, 2011.
 \bibitem{sutherland} I.~Sutherland, B.~Sproull and D.~Harris, \emph{Logical Effort: Designing Fast CMOS Circuits}. San Francisco, CA: Morgan Kaufmann, 1999.

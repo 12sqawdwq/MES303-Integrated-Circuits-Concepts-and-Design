@@ -28,7 +28,7 @@ Include the resulting `delay.comparison.pdf` with `\includegraphics[width=\linew
 
 ## Report
 
-Install pdfLaTeX with `geometry`, `amsmath`, `booktabs`, `graphicx` and `hyperref` (Debian: `texlive-latex-base texlive-latex-recommended`). Before submission, set `\studentname` and `\studentid` at the top of [report.tex](report.tex). The main text ends at the references; the appendix holds the remaining Virtuoso figures, the PMOS width sweep and a list of the calculation scripts.
+Install pdfLaTeX with `geometry`, `amsmath`, `booktabs`, `graphicx` and `hyperref` (Debian: `texlive-latex-base texlive-latex-recommended`). Before submission, set `\studentname` and `\studentid` at the top of [report.tex](report.tex). The optional GF 45SPCLO comparison lives in the private submodule `gf45spclo` (foundry data, never copy it into this public repository). Run `git submodule update --init` with access to it and the report includes that section; otherwise it builds without it. The main text ends at the references; the appendix holds the remaining Virtuoso figures, the PMOS width sweep and a list of the calculation scripts.
 
 ```sh
 pdflatex -halt-on-error report.tex
