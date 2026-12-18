@@ -4,7 +4,20 @@ MES303TC《集成电路：概念与设计》课程学习资料与中文图文笔
 
 **开始阅读：[第一周学习笔记目录](Week_One/学习笔记/README.md)**
 
-[Assignment 2: calculations and report](Assignment/CW2/README.md)
+## Assignment 2 · A synchronous BCD counter in 45 nm CMOS
+
+Four JK flip-flops and three NAND2–inverter pairs share one **71.6 × 3.2 µm** row. The GPDK045 counter counts from 0 to 9, rolls over to 0 and recovers from any unused state in at most two clocks.
+
+[![Virtuoso layout of the full GPDK045 counter row](Assignment/CW2/figures/task3/bcd_layout.png)](Assignment/CW2/figures/task3/bcd_layout.png)
+
+| Physical design | Post-layout simulation at 100 MHz |
+|:---:|:---:|
+| ![JK flip-flop with shared power rails](Assignment/CW2/figures/task2/jkff_layout.png) | ![Two complete decimal cycles in ViVA](Assignment/CW2/figures/task3/bcd_post_two_decades.png) |
+| One of the four flip-flops | Q3 goes high only for counts 8 and 9 |
+
+The schematic passed at **4.85 GHz**. After parasitic extraction, the fastest passing point fell to **2.25 GHz**. [Follow the three design tasks and inspect the layouts](Assignment/CW2/README.md) · [Measurement data](Assignment/CW2/data/) · [English report source](Assignment/CW2/report.tex)
+
+## Course notes
 
 | 周次 | 讲次 | 主题 | 笔记入口 |
 |---|---|---|---|
