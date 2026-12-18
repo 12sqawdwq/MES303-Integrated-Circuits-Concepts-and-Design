@@ -28,7 +28,9 @@ Include the resulting `delay.comparison.pdf` with `\includegraphics[width=\linew
 
 ## Report
 
-Install pdfLaTeX with `geometry`, `amsmath`, `booktabs`, `graphicx` and `hyperref` (Debian: `texlive-latex-base texlive-latex-recommended`). Before submission, set `\studentname` and `\studentid` at the top of [report.tex](report.tex). The optional GF 45SPCLO comparison lives in the private submodule `gf45spclo` (foundry data, never copy it into this public repository). Run `git submodule update --init` with access to it and the report includes that section; otherwise it builds without it. The main text ends at the references; the appendix holds the remaining Virtuoso figures, the PMOS width sweep and a list of the calculation scripts.
+Install pdfLaTeX with `geometry`, `amsmath`, `booktabs`, `graphicx` and `hyperref` (Debian: `texlive-latex-base texlive-latex-recommended`). Before submission, set `\studentname` and `\studentid` at the top of [report.tex](report.tex). The main text ends at the references. The appendices contain the remaining Virtuoso figures, the PMOS width sweep and a list of the calculation scripts.
+
+Appendix A groups the original Virtuoso cell layouts and enlarges both halves of the GPDK045 counter. The public report builds without the optional GF 45SPCLO study. With access to the private submodule, run `git submodule update --init gf45spclo` from this directory to include the comparison as a separate final appendix. Keep the combined PDF and the submodule contents private. Build the public version in a checkout without the submodule, using a clean output directory so the private table of contents cannot carry over.
 
 ```sh
 pdflatex -halt-on-error report.tex

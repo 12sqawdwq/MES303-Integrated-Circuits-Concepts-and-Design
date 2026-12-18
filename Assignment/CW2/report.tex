@@ -6,6 +6,7 @@
 \newcommand{\studentname}{Student name}
 \newcommand{\studentid}{Student ID}
 \begin{document}
+\hypersetup{pageanchor=false}
 \begin{titlepage}
 \centering
 \vspace*{3cm}
@@ -22,6 +23,7 @@
 \end{minipage}
 \vspace{2cm}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \tableofcontents
 \clearpage
@@ -417,9 +419,6 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
 
 \paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
 
-% Private submodule with foundry data; the public build omits this section.
-\IfFileExists{gf45spclo/gf45spclo.tex}{\input{gf45spclo/gf45spclo.tex}}{}
-
 \begin{thebibliography}{9}
 \bibitem{weste} N.~H.~E. Weste and D.~M. Harris, \emph{CMOS VLSI Design: A Circuits and Systems Perspective}, 4th ed. Boston, MA: Addison-Wesley, 2011.
 \bibitem{sutherland} I.~Sutherland, B.~Sproull and D.~Harris, \emph{Logical Effort: Designing Fast CMOS Circuits}. San Francisco, CA: Morgan Kaufmann, 1999.
@@ -433,7 +432,42 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
   \PackageError{CW2}{Main text exceeds 30 pages}{Shorten the report before submission.}
 \fi
 \appendix
-\section{Additional schematics, layouts and waveforms}
+\section{GPDK045 layout atlas}
+\noindent\textbf{Virtuoso layout views}\hfill GPDK045 v6.0 $\mid$ 45\,nm $\mid$ 1.1\,V\par
+\medskip\hrule\medskip
+\noindent The top rail is VDD, the bottom rail is ground. PMOS devices occupy the upper half and NMOS devices the lower half. Each cell is 3.20\,$\mu$m high. Dimensions below are widths in micrometres. The views use independent magnifications.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\textbf{INV} & \textbf{INVX4} & \textbf{Buffer} \\
+\includegraphics[trim=295 0 295 0,clip,height=4.6cm]{figures/task1/inv_std_layout.png} &
+\includegraphics[trim=285 0 285 0,clip,height=4.6cm]{figures/task1/invx4_layout.png} &
+\includegraphics[trim=235 0 235 0,clip,height=4.6cm]{figures/task1/buf_layout.png} \\
+0.80 & 1.00 & 1.80 \\[8pt]
+\textbf{NAND2} & \multicolumn{2}{c}{\textbf{Five-stage pulse detector}} \\
+\includegraphics[trim=645 0 645 0,clip,height=4cm]{figures/task2/nand2_layout.png} &
+\multicolumn{2}{c}{\includegraphics[trim=190 0 190 0,clip,height=4cm]{figures/task2/ptd_layout.png}} \\
+1.20 & \multicolumn{2}{c}{6.00} \\
+\end{tabular*}
+
+\medskip\textbf{JK flip-flop} $\mid$ 16.40\,$\mu$m wide\\[3pt]
+\includegraphics[width=\linewidth,trim=55 115 55 115,clip]{figures/task2/jkff_layout.png}
+\end{center}
+\noindent The buffer places the compact inverter beside the two-finger output stage. The flip-flop repeats the same cell height so that adjacent Metal1 supply rails meet. Vertical Metal2 pins connect to the Metal3 signal routes.
+\clearpage
+\subsection{GPDK045 counter: row and routing}
+\noindent\textbf{Full row}\hfill $71.60\times3.20$\,$\mu$m $\mid$ 229.12\,$\mu$m$^2$\par\smallskip
+\noindent\includegraphics[width=\linewidth]{figures/task3/bcd_layout.png}
+\par\medskip\noindent\textbf{Left half}\hfill Enlarged view 1 of 2\par\smallskip
+\noindent\includegraphics[width=\linewidth]{figures/task3/bcd_layout_left.png}
+\par\medskip\noindent\textbf{Right half}\hfill Enlarged view 2 of 2\par\smallskip
+\noindent\includegraphics[width=\linewidth]{figures/task3/bcd_layout_right.png}
+\paragraph{Reading the row.} Four JK flip-flops occupy $4\times16.4=65.6$\,$\mu$m of the row. Three NAND2--inverter pairs fill the remaining 6.0\,$\mu$m. The upper routing channel carries eleven shared nets. The long feedback paths connect the state outputs to the next-state logic.
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/task3/bcd_schematic.png}\\
+Counter schematic for comparison with the physical hierarchy.
+\end{center}
+\clearpage
+\section{Additional schematics, checks and waveforms}
 The figures below complete the evidence for each task. All are exported from Virtuoso.
 
 \begin{figure}[h]
@@ -446,10 +480,8 @@ The figures below complete the evidence for each task. All are exported from Vir
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.3\linewidth]{figures/task1/inv_std_layout.png}\hfill
-\includegraphics[width=0.3\linewidth]{figures/task1/invx4_layout.png}\hfill
-\includegraphics[width=0.3\linewidth]{figures/task1/invx4_drc_lvs_pass.png}
-\caption{Layouts of the abuttable inverter INV\_STD and INVX4, and the INVX4 DRC and LVS summary.}
+\includegraphics[width=0.55\linewidth]{figures/task1/invx4_drc_lvs_pass.png}
+\caption{INVX4 DRC and LVS summary.}
 \end{figure}
 
 \begin{figure}[h]
@@ -461,9 +493,8 @@ The figures below complete the evidence for each task. All are exported from Vir
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.48\linewidth]{figures/task2/nand2_schematic.png}\hfill
-\includegraphics[width=0.48\linewidth]{figures/task2/nand2_layout.png}
-\caption{NAND2 schematic and layout.}
+\includegraphics[width=0.65\linewidth]{figures/task2/nand2_schematic.png}
+\caption{NAND2 schematic.}
 \end{figure}
 
 \begin{figure}[h]
@@ -475,9 +506,8 @@ The figures below complete the evidence for each task. All are exported from Vir
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{figures/task2/ptd_schematic.png}\\[4pt]
-\includegraphics[width=\linewidth]{figures/task2/ptd_layout.png}
-\caption{Pulse transition detector with five delay inverters: schematic and layout.}
+\includegraphics[width=\linewidth]{figures/task2/ptd_schematic.png}
+\caption{Pulse transition detector schematic with five delay inverters.}
 \end{figure}
 
 \begin{figure}[h]
@@ -512,10 +542,9 @@ The figures below complete the evidence for each task. All are exported from Vir
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=\linewidth]{figures/task3/bcd_layout_right.png}\\[4pt]
 \includegraphics[width=0.48\linewidth]{figures/task3/bcd_pre_post_clkq.png}\hfill
 \includegraphics[width=0.3\linewidth]{figures/task3/bcd_symbol.png}
-\caption{Right half of the counter layout, $Q_0$ clock-to-$Q$ before and after extraction, and the counter symbol.}
+\caption{$Q_0$ clock-to-$Q$ before and after extraction, and the counter symbol.}
 \end{figure}
 
 \clearpage
@@ -550,4 +579,9 @@ The hand calculations can be reproduced with three Python scripts:
 \item \texttt{task3\_bcd.py}: counter equations, all 16 state transitions and the critical path.
 \end{itemize}
 The waveforms behind every measurement are saved as CSV files under \texttt{data/}.
+
+\IfFileExists{gf45spclo/gf45spclo.tex}{%
+  \clearpage
+  \input{gf45spclo/gf45spclo.tex}%
+}{}
 \end{document}
