@@ -29,6 +29,7 @@ The schematic passed at **4.85 GHz**. After parasitic extraction, the fastest pa
 | 实验 | Lab 1–8 | MATLAB 器件/反相器建模 → Cadence Virtuoso 门级、PVT、版图、后仿真、4 位行波进位加法器 | [Laboratories/学习笔记](Laboratories/学习笔记/README.md) |
 | 作业 | Assignment 2 | GPDK045 反相器/缓冲器、NAND2 与 PTD/JK 触发器、同步 BCD 计数器 | [Assignment](Assignment/README.md) |
 | 拓展 | Additional 1/2/4 + 论文 | FinFET、3D IC、存内计算（CIM）、脉冲神经形态计算综述 | [Additional_Lectures/学习笔记](Additional_Lectures/学习笔记/README.md) |
+| 自学项目 | 最小 CPU（私有仓库） | 从 4 位 TD4 到 RISC-V SoC：RTL、综合、版图、寄生提取与后仿真；独立于课程评分 | [Extensions/mini-cpu](Extensions/mini-cpu) |
 | 课程信息 | Module Spec | 教学目标、学习成果 A–F、教学大纲、考核方式 | [Course_Info](Course_Info/README.md) |
 
 ## 课件截图

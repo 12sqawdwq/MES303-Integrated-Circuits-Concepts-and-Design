@@ -1,3 +1,6 @@
 [submodule "Assignment/CW2/gf45spclo"]
 	path = Assignment/CW2/gf45spclo
 	url = https://github.com/12sqawdwq/mes303-cw2-gf45spclo.git
+[submodule "Extensions/mini-cpu"]
+	path = Extensions/mini-cpu
+	url = https://github.com/12sqawdwq/mes303-mini-cpu.git
