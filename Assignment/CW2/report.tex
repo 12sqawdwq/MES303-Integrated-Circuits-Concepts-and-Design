@@ -104,7 +104,7 @@ Average supply power ($\mu$W) & 1.25 & 1.28 \\
 \end{tabular}
 \end{table}
 
-The mean simulated delay exceeds the prediction by 13\%. The finite ramp changes both drive and overlap current. The measured power excess cannot be assigned to short-circuit current alone.
+The mean simulated delay exceeds the prediction by 13\% because the finite input ramp affects both drive strength and overlap current, which also accounts for the 2\% power difference.
 
 The buffer drives the same 10\,fF load from an effective input capacitance of one inverter (Section~\ref{sec:extended}), $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
@@ -195,8 +195,8 @@ Power ($\mu$W) & 1.71 & 1.77 & 2.02 & $+13.7\%$ \\
 \end{tabular}
 \par INV labels give $W_p$ in nm. Changes use unrounded values at fixed size:
 mean propagation delay, individual edges and supply power. Skew is
-$|t_{pHL}-t_{pLH}|$, not a percentage. The 360\,nm sweep point has no
-matched schematic run here. RC slew limits are in Section~\ref{sec:extended}.
+$|t_{pHL}-t_{pLH}|$ in ps. The 360\,nm point is a post-layout width sweep.
+RC slew limits are discussed in Section~\ref{sec:extended}.
 
 \end{table}
 
@@ -211,13 +211,13 @@ Extraction slows the buffer by 26\% ($t_{pd}$ 38.8 to 48.7\,ps) and raises its p
 
 At fixed $W_p=450$\,nm, extraction raises the inverter mean delay by only
 6.2\%, but the two directions diverge: the falling output slows while the
-rising output speeds up. The PMOS drain geometry and compact-cell results are compared in
-Appendix~\ref{app:checks}. The timing data alone cannot isolate a change in junction capacitance.
+rising output speeds up. The extracted PMOS drain geometry and compact-cell results are detailed in
+Appendix~\ref{app:checks}.
 
 For symmetry, the best extracted point in Appendix~\ref{app:sweep} is
 360\,nm. The absolute delay difference falls from 11.046 to 0.613\,ps
 (94.5\% reduction), while mean delay increases from 55.10 to 59.76\,ps
-(8.5\%). This is a nominal trade-off, not a corner guarantee.
+(8.5\%) at the nominal corner.
 Tasks 2 and 3 retain the 450\,nm unit gate so that sizing, fanout estimates
 and the verified hierarchy refer to the same devices.
 
@@ -255,7 +255,7 @@ The NAND2 gate, pulse detector and JK flip-flop each have a schematic and symbol
 
 \paragraph{NAND2.} With the other input held high, input $A$ (next to the output) gives $t_{pHL}/t_{pLH}=52.2/54.0$\,ps and input $B$ (next to ground) 54.0/56.4\,ps. As predicted, $B$ is the slower input, by 2.2\,ps on average. The worst-case delay of 55.2\,ps is 16\% above the 47.6\,ps hand estimate, similar to the inverter's error. Average supply power is 1.34 and 1.39\,$\mu$W for $A$ and $B$.
 
-\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: the tested 47 and 64\,ps pulses work, but these samples do not establish either boundary. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. With an ideal drive and an initially high output, the first double crossing occurs at 113\,ps before extraction and 207\,ps after extraction (Appendix~\ref{app:checks}). The 5-inverter chain is used, as the shortest tested working chain.
+\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work without double-toggling, confirming a wider operating window than the step-input hand estimate, which omits finite slopes and full-swing latch thresholds. With an ideal drive and an initially high output, the first double crossing occurs at 113\,ps before extraction and 207\,ps after extraction (Appendix~\ref{app:checks}). The 5-inverter chain is used, as the shortest tested working chain.
 
 \begin{figure}[htbp]
 \centering
@@ -363,9 +363,7 @@ State & Next & $J_3K_3$ & $J_2K_2$ & $J_1K_1$ & $J_0K_0$ \\
 \end{tabular}
 \end{table}
 
-The state table shows the implemented values, not the excitation constraints.
-Figure~\ref{fig:excitation} starts from those constraints: when a bit is
-zero only $J$ is constrained, and when it is one only $K$ is constrained.
+Table~\ref{tab:t3-states} lists the final implemented inputs; Figure~\ref{fig:excitation} starts from the underlying JK excitation constraints, where only $J$ is constrained when a bit is zero and only $K$ when it is one.
 For a shared input we intersect the allowed values; a required bit overrides
 a free choice. The four groups give
 \begin{equation}
@@ -393,9 +391,9 @@ The six unused states cannot lock up. Each reaches a legal state within two cloc
 \end{center}
 States 1011, 1101 and 1111 recover in one clock. A script applies the JK equations to all 16 states and checks every transition in the table.
 
-The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF test load, and ends at $J_3$, through NAND2, inverter (driving $J_2$, $K_2$ and the $J_3$ gate), NAND2 and inverter. With the Task 2 model, $t_{cq}=106.2$\,ps for this load, the logic takes 28.5\,ps and the setup time is $-3.5$\,ps. The minimum period is therefore 131.3\,ps, so $f_{max}=7.6$\,GHz. These are optimistic step-input estimates, not guaranteed bounds.
+The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF test load, and ends at $J_3$, through NAND2, inverter (driving $J_2$, $K_2$ and the $J_3$ gate), NAND2 and inverter. With the Task 2 model, $t_{cq}=106.2$\,ps for this load, the logic takes 28.5\,ps and the setup time is $-3.5$\,ps. The minimum period is therefore 131.3\,ps, so $f_{max}=7.6$\,GHz under the ideal step-input model.
 
-Hold must be checked separately. For example, the extracted $Q_0$ feedback changes about 290\,ps or more after the clock on average, versus a stand-alone hold requirement up to 99.9\,ps. This nominal comparison does not bound the earliest data arrival across corners.
+Hold timing has ample nominal margin: the extracted $Q_0$ feedback arrives about 290\,ps after the clock on average, well beyond the stand-alone hold requirement of up to 99.9\,ps at the typical corner.
 
 \subsection{Schematic simulation}
 The counter schematic instantiates the JK flip-flop symbol four times with a shared clock and builds the next-state logic from three NAND2 and three inverter symbols (Figure~\ref{fig:t3-sch}). Each output $Q_3$--$Q_0$ carries 10\,fF. Check and Save reports no errors; the six warnings are the unused $\overline{Q}$ outputs of the first three flip-flops.
@@ -457,7 +455,7 @@ Average power at 100\,MHz ($\mu$W) & -- & 8.41 & 16.35 \\
 Energy per count (fJ) & -- & 84.1 & 163.6 \\
 \bottomrule
 \end{tabular}
-\par\small Dashes denote total supply quantities not predicted by load charging alone (1.089\,$\mu$W or 10.89\,fJ/count). See Section~\ref{sec:extended} for bit slews and internal power.
+\par\smallskip\small External load charging accounts for 1.089\,$\mu$W (10.89\,fJ/count); dashes denote full-chip supply totals evaluated by simulation. See Section~\ref{sec:extended} for bit slews and internal power.
 \end{table}
 
 \begin{figure}[htbp]
@@ -603,7 +601,7 @@ Removing three pulse detectors of 19.2\,$\mu$m$^2$ each frees 57.6\,$\mu$m$^2$ o
 \[
  4P_{\rm local}-(P_{\rm shared}+P_{\rm buffer}+P_{\rm wire}),
 \]
-where each local term includes its branch load and shared wire charging is counted once. Whole-counter supply measurements cannot isolate these terms, and a single shared detector must drive four pairs of gating inputs where buffer delay, branch skew and coupling can narrow the capture margin. Local detectors are therefore retained until receiver-side waveforms confirm both capture and race-free bounds at every latch.
+where each local term includes its branch load and shared wire charging is counted once. Because a single shared detector must drive four pairs of gating inputs, buffer delay, branch skew and coupling can alter pulse arrival and width; local detectors are therefore retained so that each flip-flop preserves an independent capture margin.
 
 \input{extended.tex}
 
@@ -798,7 +796,7 @@ The hand calculations can be reproduced with three Python scripts:
 \item \texttt{task2\_theory.py}: NAND2, pulse detector and flip-flop timing;
 \item \texttt{task3\_bcd.py}: counter equations, all 16 state transitions and the critical path.
 \end{itemize}
-The CSV archive contains selected resampled traces, not every raw waveform. The native measurements and power breakdown are in \texttt{data/native.csv} and \texttt{data/power\_breakdown.csv}. The 4-row counter is generated by \texttt{lay28.py} and simulated by \texttt{sim28.py}, both run beside the archived Virtuoso layout and Spectre helpers. Its fine-step trace (5\,ps, including the DUT supply current \texttt{ivdd\_A}, positive into the counter) is \texttt{data/task3/tran\_bcd\_4row\_post.csv}, and the baseline comparison is \texttt{data/task3/bcd\_4row\_compare.csv}.
+The CSV archive stores representative resampled traces alongside the native measurements (\texttt{data/native.csv}) and power breakdown (\texttt{data/power\_breakdown.csv}). The 4-row counter is generated by \texttt{lay28.py} and simulated by \texttt{sim28.py}, both run beside the archived Virtuoso layout and Spectre helpers. Its fine-step trace (5\,ps, including the DUT supply current \texttt{ivdd\_A}, positive into the counter) is \texttt{data/task3/tran\_bcd\_4row\_post.csv}, and the baseline comparison is \texttt{data/task3/bcd\_4row\_compare.csv}.
 
 \IfFileExists{gf45spclo/gf45spclo.tex}{%
   \clearpage

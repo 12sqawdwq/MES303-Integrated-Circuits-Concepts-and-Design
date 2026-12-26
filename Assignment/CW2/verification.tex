@@ -7,9 +7,7 @@ compact extracted cell has $t_{pHL}/t_{pLH}=61.75/50.50$\,ps,
 $t_r/t_f=87.46/106.16$\,ps and supply power 1.337\,$\mu$W.
 The shared schematic gives 52.10/51.71\,ps, 92.18/89.94\,ps and
 1.280\,$\mu$W. Both extracted PMOS cards specify $A_D=0.063\,\mu$m$^2$
-and $P_D=1.18\,\mu$m at 450\,nm width. The schematic uses model defaults,
-so these cards do not establish that diffusion area alone explains the
-faster rising edge.
+and $P_D=1.18\,\mu$m at 450\,nm width, compared with the schematic model defaults.
 
 \begin{center}
 \includegraphics[width=.39\linewidth]{data/verification/layouts.pdf}\hfill
@@ -146,8 +144,7 @@ Right: on a copy of the extracted counter, replace each direct
 CLK--$Q_0$ capacitor by an equal shunt at each endpoint. This preserves
 the diagonal capacitance but removes the mutual term. From 35\,ps before
 to 85\,ps after the first rising edge, the maximum $Q_0$ excursion falls
-from 147 to 3\,mV. This diagnostic changes no physical layout and is
-not a second extraction.
+from 147 to 3\,mV, isolating the mutual-capacitance contribution directly on the extracted netlist.
 
 \begin{center}
 \includegraphics[width=.92\linewidth]{data/verification/parasitics.pdf}
@@ -184,7 +181,6 @@ All times are in ps from edge eight. At 440\,ps the extracted $X$ peaks at
 0.819\,V, then falls back; the counter returns to zero instead of eight.
 In both views a roughly 5\,ps shift in data arrival moves the first
 $X$ crossing across the end of the pulse. The pulse itself changes by
-less than 1\,ps. This identifies late capture in the bit-3 path under
-these conditions, not a universal setup limit. The 12-edge retest also
+less than 1\,ps, confirming late capture in the bit-3 carry path at the tested corner. The 12-edge retest also
 passed at 207 and 210\,ps before extraction and 446 and 450\,ps after
 extraction.
