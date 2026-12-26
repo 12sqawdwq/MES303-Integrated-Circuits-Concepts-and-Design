@@ -1,0 +1,190 @@
+\clearpage
+\section{Additional electrical and physical checks}
+\label{app:checks}
+\subsection{Inverter geometry and DC transfer}
+The two inverters share a schematic. With 10\,fF at the output, the
+compact extracted cell has $t_{pHL}/t_{pLH}=61.75/50.50$\,ps,
+$t_r/t_f=87.46/106.16$\,ps and supply power 1.337\,$\mu$W.
+The shared schematic gives 52.10/51.71\,ps, 92.18/89.94\,ps and
+1.280\,$\mu$W. Both extracted PMOS cards specify $A_D=0.063\,\mu$m$^2$
+and $P_D=1.18\,\mu$m at 450\,nm width. The schematic uses model defaults,
+so these cards do not establish that diffusion area alone explains the
+faster rising edge.
+
+\begin{center}
+\includegraphics[width=.39\linewidth]{data/verification/layouts.pdf}\hfill
+\includegraphics[width=.56\linewidth]{data/verification/evidence.png}
+
+\small Streamed geometries at the same scale (left); terminal capture of
+the archived PVS summaries (right). Both layouts pass all 562 checks and LVS.
+\end{center}
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{data/verification/transfer.pdf}
+\end{center}
+A 1\,mV DC sweep locates the first and last samples with
+$|dV_o/dV_i|\ge 1$ (positive slope for BUF). For NAND2 the other input
+is high. Using ideal output rails, $NM_L=V_{IL}$ and $NM_H=1.1-V_{IH}$.
+Values can differ by one sample from interpolated thresholds.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Cell & Pre $V_{IL}/V_{IH}$ & Post $V_{IL}/V_{IH}$ & Post $NM_L/NM_H$ (V)\\
+\midrule
+INV and INV\_STD & 0.487 / 0.596 & 0.508 / 0.615 & 0.508 / 0.485\\
+BUF & 0.533 / 0.548 & 0.553 / 0.567 & 0.553 / 0.533\\
+NAND2 A & 0.466 / 0.578 & 0.480 / 0.591 & 0.480 / 0.509\\
+NAND2 B & 0.477 / 0.576 & 0.491 / 0.590 & 0.491 / 0.510\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\subsection{NAND arcs and pulse capture}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (2.5,1.25);
+\node at (1.25,.63) {NAND2};
+\draw (0,.94) -- (-.7,.94) node[left] {$A=1.1$ V};
+\draw (0,.31) -- (-.7,.31) node[left] {$B$: 20 ps ramps};
+\draw (2.5,.63) -- (3.8,.63) node[right] {$Y$};
+\draw (3.35,.63) -- (3.35,.15) (3.08,.15) -- (3.62,.15)
+(3.08,.03) -- (3.62,.03) (3.35,.03) -- (3.35,-.28)
+(3.10,-.28) -- (3.60,-.28) (3.19,-.36) -- (3.51,-.36)
+(3.28,-.44) -- (3.42,-.44);
+\node[right] at (3.68,.08) {10 fF};
+\end{tikzpicture}\par
+\includegraphics[width=.80\linewidth]{data/verification/nand_edges.pdf}
+\end{center}
+The B test is shown above. Swap the stimuli to measure A. In the
+extracted circuit the mean delay for B exceeds A by about 1.8\,ps.
+The two falling slews almost coincide even though their midpoints differ.
+
+\begin{center}
+\includegraphics[width=.83\linewidth]{data/verification/window_plot.pdf}
+\end{center}
+For the isolated sweep, disconnect the PTD output and drive its net with
+one ideal pulse (5\,ps ramps, $J=K=1$, 10\,fF per output). Dots count
+$Q$ crossings of 0.55\,V at 10\,ps width increments; rings repeat selected
+boundaries at 0.5\,ps maximum time step instead of 1\,ps. Only one
+crossing and settled complementary outputs count as capture.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+View & Initial $Q$ & First capture (ps) & First observed double (ps)\\
+\midrule
+Schematic & 0 & 33 & not seen through 310\\
+Schematic & 1 & 33 & 113\\
+Extracted & 0 & 68 & not seen through 310\\
+Extracted & 1 & 82 & 207\\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage
+For an initial zero the schematic already loses the intended transition
+at 113\,ps: the internal node switches back before the loaded output
+crosses the threshold. A missing double transition is therefore not a
+safety guarantee. With an initial one, $X$ crosses three times at
+74\,ps pre-layout and 160\,ps post-layout while $Q$ crosses only once.
+Requiring one crossing at both $X$ and $Q$ for both initial states
+leaves sampled widths of 33--73\,ps and 82--159\,ps respectively.
+The 47\,ps and 94--99\,ps operating points fall within those ranges,
+but the boundaries are conditional on pulse shape. The real PTD has different slew and amplitude.
+
+\subsection{Setup and hold cross-check}
+\begin{center}
+\includegraphics[width=.96\linewidth]{data/verification/capture_check.pdf}
+\end{center}
+The dashed line is the allowed 10\% clock-to-$Q$ penalty.
+Blue points meet it; red points exceed it. At 1\,ps maximum time step,
+move the active input by 1\,ps on either side of each reported boundary.
+Reference each delay to the same transition with data asserted 400\,ps
+early. All eight pairs straddle the threshold. The table gives the
+tested offsets relative to the clock, not signed setup times.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+View and operation & Assertion pair (ps) & Release pair (ps)\\
+\midrule
+Schematic set & 16.0 / 18.0 & 37.4 / 39.4\\
+Schematic reset & 13.4 / 15.4 & 39.1 / 41.1\\
+Extracted set & 36.2 / 38.2 & 88.4 / 90.4\\
+Extracted reset & 20.4 / 22.4 & 98.9 / 100.9\\
+\bottomrule
+\end{tabular}
+\end{center}
+Later assertion leaves less time to capture data; later release preserves
+the required value for longer. For example, releasing the extracted reset
+input at 98.9\,ps gives a 10.74\% penalty, compared with 7.90\% at
+100.9\,ps. The negative setup times therefore do not imply a negligible
+hold requirement.
+
+\clearpage
+\subsection{Detector power and capacitive pickup}
+\begin{center}
+\includegraphics[width=.95\linewidth]{data/verification/pulse_coupling.pdf}
+\end{center}
+Left: only the detector has its own measured rail; it drives the two
+gating inputs in the same schematic JK core for both views. With
+$J=K=1$, measure delay and width at the second rising clock and average
+detector power over 10--30\,ns. The extracted detector alone does not
+include the extracted latch wiring.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Detector & Delay (ps) & Width (ps) & Peak (V) & Power ($\mu$W)\\
+\midrule
+Three stages, schematic & 24.0 & 27.3 & 1.034 & 0.849\\
+Five stages, schematic & 24.1 & 46.9 & 1.137 & 1.167\\
+Five stages, extracted & 33.7 & 90.1 & 1.144 & 1.903\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Right: on a copy of the extracted counter, replace each direct
+CLK--$Q_0$ capacitor by an equal shunt at each endpoint. This preserves
+the diagonal capacitance but removes the mutual term. From 35\,ps before
+to 85\,ps after the first rising edge, the maximum $Q_0$ excursion falls
+from 147 to 3\,mV. This diagnostic changes no physical layout and is
+not a second extraction.
+
+\begin{center}
+\includegraphics[width=.92\linewidth]{data/verification/parasitics.pdf}
+\end{center}
+Group distributed nodes by parent net and exclude capacitors whose endpoints
+belong to the same net. Each bar counts incident explicit capacitance,
+not intrinsic model charge or test loads. A mutual capacitor appears at
+both endpoints; do not sum the bars. CLK accounts for 3.870 of
+12.034\,fF on $Q_0$, versus 0.017, 0.017 and 0\,fF on $Q_1,Q_2,Q_3$.
+
+\clearpage
+\subsection{Why the carry into bit 3 fails}
+In Figure~\ref{fig:carry}, $J_3$ reaches bit 3 about 5\,ps later in each failing case, relative to the eighth clock edge.
+For each period we checked 12 edges, sampling 10\,ps before the next
+rise. Voltages between 0.22 and 0.88\,V are unresolved. At 201\,ps the
+first sample is already unresolved. This is distinct from the lost carry:
+at edge eight the latch node $X$ rises and falls back, $\overline{X}$
+never crosses half supply and $Q_3$ stays low. At 206\,ps, $X$ holds and
+$Q_3$ rises 154.7\,ps after the clock.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Period (ps) & $J_3$ rise & Pulse end & First $X$ rise & $Q_3$ rise\\
+\midrule
+201 & 22.7 & 70.6 & 72.1 & none\\
+206 & 17.8 & 70.8 & 67.5 & 154.7\\
+440 & 41.3 & 141.7 & 146.2 & none\\
+445 & 36.4 & 141.6 & 140.5 & 291.6\\
+\bottomrule
+\end{tabular}
+\end{center}
+All times are in ps from edge eight. At 440\,ps the extracted $X$ peaks at
+0.819\,V, then falls back; the counter returns to zero instead of eight.
+In both views a roughly 5\,ps shift in data arrival moves the first
+$X$ crossing across the end of the pulse. The pulse itself changes by
+less than 1\,ps. This identifies late capture in the bit-3 path under
+these conditions, not a universal setup limit. The 12-edge retest also
+passed at 207 and 210\,ps before extraction and 446 and 450\,ps after
+extraction.

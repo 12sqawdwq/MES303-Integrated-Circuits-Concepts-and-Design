@@ -210,9 +210,8 @@ Extraction slows the buffer by 26\% ($t_{pd}$ 38.8 to 48.7\,ps) and raises its p
 
 At fixed $W_p=450$\,nm, extraction raises the inverter mean delay by only
 6.2\%, but the two directions diverge: the falling output slows while the
-rising output speeds up. A difference between drawn and default PMOS
-drain area or perimeter could change junction capacitance; the timing data
-alone do not establish that cause.
+rising output speeds up. The PMOS drain geometry and compact-cell results are compared in
+Appendix~\ref{app:checks}. The timing data alone cannot isolate a change in junction capacitance.
 
 For symmetry, the best extracted point in Appendix~\ref{app:sweep} is
 360\,nm. The absolute delay difference falls from 11.046 to 0.613\,ps
@@ -255,7 +254,7 @@ NAND2, PTD and JKFF each have a schematic and symbol built only from the NAND2 a
 
 \paragraph{NAND2.} With the other input held high, input $A$ (next to the output) gives $t_{pHL}/t_{pLH}=52.2/54.0$\,ps and input $B$ (next to ground) 54.0/56.4\,ps. As predicted, $B$ is the slower input, by 2.2\,ps on average. The worst-case delay of 55.2\,ps is 16\% above the 47.6\,ps hand estimate, similar to the inverter's error. Average supply power is 1.34 and 1.39\,$\mu$W for $A$ and $B$.
 
-\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: the tested 47 and 64\,ps pulses work, but these samples do not establish either boundary. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. The 5-inverter chain is used, as the shortest tested working chain.
+\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: the tested 47 and 64\,ps pulses work, but these samples do not establish either boundary. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. With an ideal drive and an initially high output, the first double crossing occurs at 113\,ps before extraction and 207\,ps after extraction (Appendix~\ref{app:checks}). The 5-inverter chain is used, as the shortest tested working chain.
 
 \begin{figure}[htbp]
 \centering
@@ -464,8 +463,16 @@ The extracted counter still counts two full decades correctly and recovers from 
 
 The clock reaches the four flip-flops within 0.26\,ps of each other. The clock input is driven by an ideal source, so this skew reflects only wire resistance and capacitance; a real clock buffer would add delay but the short, shared net would keep the spread small.
 
-Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.1\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Routing $Q_0$ on a different track or shielding the clock net would remove them.
+Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.03\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Routing $Q_0$ on a different track or shielding the clock net would target this coupling. Replacing the mutual terms by shunts reduces the first spike to 3\,mV (Appendix~\ref{app:checks}).
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.83\linewidth]{data/verification/failure.pdf}
+\caption{Capture at the eighth edge. Solid traces fail; dashed traces pass.
+At 201\,ps (left) and 440\,ps (right), late $J_3$ causes $X$ to fall back
+and $Q_3$ misses the carry. See Appendix~\ref{app:checks}.}
+\label{fig:carry}
+\end{figure}
 \section{Conclusion}
 Every block, from the inverter to the BCD counter, is functionally correct after extraction, passes DRC and LVS, and matches its hand-derived logic. The numbers that matter for design are how far each level of the hierarchy moves from theory to schematic to layout, and what each gain in speed costs.
 
@@ -673,6 +680,7 @@ $W_p$ (nm) & $t_{pHL}$ (ps) & $t_{pLH}$ (ps) & Difference (ps) \\
 \end{table}
 
 \input{extended.tex}
+\input{verification.tex}
 \section{Calculation scripts and data}
 \label{app:scripts}
 The hand calculations can be reproduced with three Python scripts:

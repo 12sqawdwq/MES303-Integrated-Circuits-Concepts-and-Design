@@ -1,0 +1,17 @@
+view,direction,test,offset_ps,nominal_ps,increase_pct,pass
+pre,set,setup,16.0,137.6759,7.673,1
+pre,set,setup,18.0,137.6759,10.837,0
+pre,reset,setup,13.4,116.173,8.076,1
+pre,reset,setup,15.4,116.173,11.313,0
+post,set,setup,36.2,240.8463,8.767,1
+post,set,setup,38.2,240.8463,11.041,0
+post,reset,setup,20.4,210.0404,7.604,1
+post,reset,setup,22.4,210.0404,10.455,0
+pre,set,hold,37.4,137.6759,30.31,0
+pre,set,hold,39.4,137.6759,4.71,1
+pre,reset,hold,39.1,116.173,13.902,0
+pre,reset,hold,41.1,116.173,6.8,1
+post,set,hold,88.4,240.8463,13.93,0
+post,set,hold,90.4,240.8463,7.253,1
+post,reset,hold,98.9,210.0404,10.743,0
+post,reset,hold,100.9,210.0404,7.899,1
