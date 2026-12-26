@@ -172,32 +172,24 @@ PVS DRC reports no violations for the unit inverter, 4$\times$ stage and buffer,
 
 \begin{table}[htbp]
 \centering
-\caption{Theory, schematic and post-layout results with a 10\,fF load.}
+\caption{Theory, schematic and post-layout results at fixed baseline sizing ($W_p=450$\,nm, 10\,fF load).}
 \label{tab:t1-post}
-\small\setlength{\tabcolsep}{4pt}
+\small\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Metric & Theory & Schematic & Extracted & $\Delta$ vs.\ sch. \\
 \midrule
-INV 450: HL / LH (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 & $+6.2\%$ \\
-Absolute skew (ps) & 0.3 & 0.39 & 11.05 & -- \\
-Rise / fall (ps) & 145.3 / 146.5 & 92.2 / 89.9 & 87.0 / 105.6 & $-5.6/+17.4\%$ \\
-Power ($\mu$W) & 1.25 & 1.28 & 1.32 & $+3.0\%$ \\
+INV: $t_{pHL}$ / $t_{pLH}$ (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 & $+6.2\%$ \\
+INV: absolute skew (ps) & 0.3 & 0.39 & 11.05 & -- \\
+INV: rise / fall (ps) & 145.3 / 146.5 & 92.2 / 89.9 & 87.0 / 105.6 & $-5.6/+17.4\%$ \\
+INV: power ($\mu$W) & 1.25 & 1.28 & 1.32 & $+3.0\%$ \\
 \midrule
-INV 360: HL / LH (ps) & -- & -- & 60.07 / 59.45 & -- \\
-Absolute skew (ps) & -- & -- & 0.61 & -- \\
-Rise / fall (ps) & -- & -- & 106.9 / 105.0 & -- \\
-\midrule
-BUF: HL / LH (ps) & 24.7 (mean) & 39.5 / 38.1 & 48.1 / 49.4 & $+25.7\%$ \\
-Rise / fall (ps) & 40.0 / 40.4 & 28.9 / 28.7 & 32.3 / 34.7 & $+11.8/+21.2\%$ \\
-Power ($\mu$W) & 1.71 & 1.77 & 2.02 & $+13.7\%$ \\
+BUF: $t_{pHL}$ / $t_{pLH}$ (ps) & 24.7 (mean) & 39.5 / 38.1 & 48.1 / 49.4 & $+25.7\%$ \\
+BUF: rise / fall (ps) & 40.0 / 40.4 & 28.9 / 28.7 & 32.3 / 34.7 & $+11.8/+21.2\%$ \\
+BUF: power ($\mu$W) & 1.71 & 1.77 & 2.02 & $+13.7\%$ \\
 \bottomrule
 \end{tabular}
-\par INV labels give $W_p$ in nm. Changes use unrounded values at fixed size:
-mean propagation delay, individual edges and supply power. Skew is
-$|t_{pHL}-t_{pLH}|$ in ps. The 360\,nm point is a post-layout width sweep.
-RC slew limits are discussed in Section~\ref{sec:extended}.
-
+\par\smallskip\small Changes use unrounded values at fixed size: mean propagation delay, individual edges and supply power. Skew is $|t_{pHL}-t_{pLH}|$ in ps. RC slew limits are discussed in Section~\ref{sec:extended}.
 \end{table}
 
 \begin{figure}[htbp]
@@ -215,11 +207,26 @@ rising output speeds up. The extracted PMOS drain geometry and compact-cell resu
 Appendix~\ref{app:checks}.
 
 For symmetry, the best extracted point in Appendix~\ref{app:sweep} is
-360\,nm. The absolute delay difference falls from 11.046 to 0.613\,ps
+360\,nm (Table~\ref{tab:t1-sym}): the absolute delay difference falls from 11.05 to 0.61\,ps
 (94.5\% reduction), while mean delay increases from 55.10 to 59.76\,ps
 (8.5\%) at the nominal corner.
 Tasks 2 and 3 retain the 450\,nm unit gate so that sizing, fanout estimates
 and the verified hierarchy refer to the same devices.
+
+\begin{table}[htbp]
+\centering
+\caption{Post-layout inverter symmetry comparison (10\,fF load, tt, 1.1\,V, 25\,$^\circ$C).}
+\label{tab:t1-sym}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Post-layout INV ($W_p$) & $t_{pHL}$ / $t_{pLH}$ (ps) & Mean $t_{pd}$ (ps) & Skew (ps) & Rise / fall (ps) \\
+\midrule
+450\,nm (baseline) & 60.62 / 49.58 & 55.10 & 11.05 & 87.0 / 105.6 \\
+360\,nm (symmetry-optimised) & 60.07 / 59.45 & 59.76 & 0.61 & 106.9 / 105.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Task 2: NAND2, pulse detector and JK flip-flop}
 \subsection{Topology and theoretical timing}
