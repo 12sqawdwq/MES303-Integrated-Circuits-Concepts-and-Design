@@ -36,7 +36,7 @@ The assignment asks for three building blocks in the GPDK045 45\,nm process, tak
 
 \paragraph{Tools and process.} Cadence Virtuoso IC23.1 for schematics, symbols and layout; Spectre 23.1 for simulation, viewed in ViVA; PVS 23.1 for DRC and LVS; Quantus 23.1 with the kit's typical QRC data for extraction. All devices are the 1.1\,V standard-threshold \texttt{nmos1v} and \texttt{pmos1v} from the GPDK045 v6.0 kit~\cite{gpdkref,gpdkmodel}, with $L=45$\,nm, simulated at the typical corner, 1.1\,V and 25\,$^\circ$C.
 
-\paragraph{Common test conditions.} Inputs switch between 0 and 1.1\,V with 20\,ps linear edges and a 10\,ns period (100\,MHz). Every measured output drives 10\,fF to ground. Propagation delays are measured between 50\% crossings and named by the output direction; rise and fall times are measured between 10\% and 90\% of the supply. Power is the energy delivered by a dedicated supply for the device under test over whole periods, divided by the time. Schematic and post-layout runs use identical testbenches, changing only the netlist view.
+\paragraph{Common test conditions.} Inputs switch between 0 and 1.1\,V with 20\,ps linear edges and a 10\,ns period (100\,MHz). Every measured output drives 10\,fF to ground. Propagation delays are measured between 50\% crossings and named by the output direction; rise and fall times are measured between 10\% and 90\% of the supply. Power is the energy delivered by a dedicated supply for the device under test over whole periods, divided by the time. Schematic and post-layout runs use identical testbenches, changing only the netlist view. Ideal stimulus drivers, including the clock source, are excluded. Relative prediction errors use (simulation minus theory) divided by theory. Noise margins use the rail approximation $V_{OL}=0$, $V_{OH}=V_{DD}$.
 
 \paragraph{Cell conventions.} All layouts share a 3.2\,$\mu$m row with Metal1 supply rails, the N-well boundary at mid-height and a 0.2\,$\mu$m site grid, following the GPDK045 design rules~\cite{gpdkdrc} so that cells abut directly. Hand analysis uses device parameters extracted from Spectre together with standard CMOS delay and logical effort theory~\cite{weste,sutherland}, taking the Task~1 inverter as the unit gate. All figures of schematics, layouts, verification results and waveforms are exported from Virtuoso; complete layout views, supplementary waveforms, sweep data and calculation scripts are collected in Appendices~\ref{app:atlas}--\ref{app:scripts}.
 
@@ -83,9 +83,9 @@ Average supply power ($\mu$W) & 1.25 & 1.28 \\
 \end{tabular}
 \end{table}
 
-The step model underestimates both delays by about 12\% because the 20\,ps input ramp keeps both devices partly on at the start of each transition. It still predicts the symmetry: the simulated delays differ by 0.4\,ps. Short-circuit current explains most of the 2\% power difference.
+The mean simulated delay exceeds the prediction by 13\%. The finite ramp changes both drive and overlap current. The measured power excess cannot be assigned to short-circuit current alone.
 
-The buffer drives the same 10\,fF load from an input capacitance of one inverter, $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
+The buffer drives the same 10\,fF load from an effective input capacitance of one inverter (Appendix~\ref{app:extended}), $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
 \subsection{Schematic simulation}
 Each cell has its own schematic and symbol, and the buffer instantiates the inverter symbol followed by a 4$\times$ inverter (INVX4, two fingers of 480\,nm NMOS and 900\,nm PMOS; Figure~\ref{fig:t1-sch}). The testbenches use the symbols with a 10\,fF output load, the Task~1 transient stimulus and a dedicated supply for the device under test. Drain and source areas follow the model defaults for each width. Figure~\ref{fig:t1-vtc} shows the DC transfer curves and Table~\ref{tab:t1-pre} the extracted figures. $V_{IL}$ and $V_{IH}$ are the points where the gain magnitude is 1.
@@ -134,7 +134,7 @@ $V_M$ sits 10\,mV below $V_{DD}/2$ because the PMOS was sized for equal delay ra
 \label{fig:t1-buf}
 \end{figure}
 
-The buffer cuts the delay into 10\,fF from 51.9 to 38.8\,ps and the 10--90\% output edge from about 91 to 29\,ps, at 38\% more power. Hand analysis predicted 46.0 and 24.7\,ps. The model is 12\% optimistic for the single inverter but 57\% optimistic for the buffer. At low stage effort the input slope dominates: $N1$ takes 21--22\,ps to swing, as long as the delay predicted for each stage, and the step-input model ignores it. Stage delays measured from $N1$ are 16.1\,ps for the first stage and 22.6\,ps for the second, against 12.0 and 12.7\,ps predicted. Measured power agrees within 4\% of the 1.71\,$\mu$W estimate.
+The buffer cuts the delay into 10\,fF from 51.9 to 38.8\,ps and the 10--90\% output edge from about 91 to 29\,ps, at 38\% more power. Hand analysis predicted 46.0 and 24.7\,ps. Simulated delays exceed predictions by 13\% for INV and 57\% for BUF. At low stage effort the input slope dominates: $N1$ takes 21--22\,ps to swing, as long as the delay predicted for each stage, and the step-input model ignores it. Stage delays measured from $N1$ are 16.1\,ps for the first stage and 22.6\,ps for the second, against 12.0 and 12.7\,ps predicted. Measured power agrees within 4\% of the 1.71\,$\mu$W estimate.
 
 \subsection{Layout, verification and post-layout simulation}
 All cells share a 3.2\,$\mu$m row with 0.4\,$\mu$m Metal1 supply rails, the N-well boundary at 1.6\,$\mu$m and a 0.2\,$\mu$m site grid. Pins are vertical Metal2 bars inset from the cell edges, so neighbouring cells abut and connect on Metal3. The first inverter layout (5.12\,$\mu$m$^2$) runs $A$ and $Y$ to the cell edge and cannot abut, so the buffer uses a compact version with the same transistors (INV\_STD, 0.8$\times$3.2\,$\mu$m) followed by INVX4 (1.0$\times$3.2\,$\mu$m). The abutted buffer occupies 1.8$\times$3.2 = 5.76\,$\mu$m$^2$ (Figure~\ref{fig:t1-buf-layout}).
@@ -158,13 +158,14 @@ PVS DRC reports no violations for the inverter, INVX4 and buffer, and PVS LVS ma
 Metric & Theory & Schematic & Post-layout \\
 \midrule
 INV $t_{pHL}$ / $t_{pLH}$ (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 \\
-INV rise / fall time (ps) & -- & 92.2 / 89.9 & 87.0 / 105.6 \\
+INV rise / fall time (ps) & 145.3 / 146.5 & 92.2 / 89.9 & 87.0 / 105.6 \\
 INV power ($\mu$W) & 1.25 & 1.28 & 1.32 \\
-BUF $t_{pHL}$ / $t_{pLH}$ (ps) & 24.7 / 24.7 & 39.5 / 38.1 & 48.1 / 49.4 \\
-BUF rise / fall time (ps) & -- & 28.9 / 28.7 & 32.3 / 34.7 \\
+BUF $t_{pHL}$ / $t_{pLH}$ (ps) & 24.7 (mean) & 39.5 / 38.1 & 48.1 / 49.4 \\
+BUF rise / fall time (ps) & 40.0 / 40.4 & 28.9 / 28.7 & 32.3 / 34.7 \\
 BUF power ($\mu$W) & 1.71 & 1.77 & 2.02 \\
 \bottomrule
 \end{tabular}
+\par\small The output-stage RC model predicts slew, not the full buffer delay. See Appendix~\ref{app:extended} for its limits.
 \end{table}
 
 \begin{figure}[htbp]
@@ -212,7 +213,7 @@ NAND2, PTD and JKFF each have a schematic and symbol built only from the NAND2 a
 
 \paragraph{NAND2.} With the other input held high, input $A$ (next to the output) gives $t_{pHL}/t_{pLH}=52.2/54.0$\,ps and input $B$ (next to ground) 54.0/56.4\,ps. As predicted, $B$ is the slower input, by 2.2\,ps on average. The worst-case delay of 55.2\,ps is 16\% above the 47.6\,ps hand estimate, similar to the inverter's error. Average supply power is 1.34 and 1.39\,$\mu$W for $A$ and $B$.
 
-\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: its lower bound lies above 28\,ps and its upper bound above 64\,ps. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. The 5-inverter chain is used, in the middle of the measured working range.
+\paragraph{PTD and pulse width.} Figure~\ref{fig:t2-ptd} shows the pulse inside the flip-flop for chains of 3, 5 and 7 inverters. The measured widths are 27.7, 47.0 and 64.1\,ps. The three-inverter pulse sits inside the predicted 25--30\,ps window, yet the flip-flop never sets. The pulse peaks at about 1.03\,V and turns back early, most likely before $\overline{S}$ falls far enough to flip the latch. The 5- and 7-inverter versions both work, and neither double-toggles, so the real window is wider than the hand estimate: the tested 47 and 64\,ps pulses work, but these samples do not establish either boundary. The step-input model misses that the latch needs a full-swing pulse and that the race-around loop includes the slow output edges of each stage. The 5-inverter chain is used, as the shortest tested working chain.
 
 \begin{figure}[htbp]
 \centering
@@ -238,13 +239,14 @@ NAND2, PTD and JKFF each have a schematic and symbol built only from the NAND2 a
 \toprule
 Metric & Theory & Schematic \\
 \midrule
-Pulse width (ps) & 25--30 window & 47.0 \\
-$t_{cq}$, $Q$ rising / falling (ps) & 92.3 / 79.6 & 138.0 / 117.1 \\
+Pulse width (ps) & 21.7 & 47.0 \\
+$t_{cq}$, $Q$ rising / falling (ps) & 92.3 / 79.6 & 138.0 / 117.3 \\
 Setup time, set / reset (ps) & $-3.5$ & $-17.0$ / $-14.4$ \\
-Hold time, set / reset (ps) & 50.5 & 38.4 / 40.1 \\
-Power, toggling at 100\,MHz ($\mu$W) & -- & 3.57 \\
+Hold time, set / reset (ps) & 25.2 & 38.4 / 40.1 \\
+Supply power, clock at 100\,MHz ($\mu$W) & -- & 3.57 \\
 \bottomrule
 \end{tabular}
+\par\small Predicted window: 25.4--30.1\,ps. At $J=K=1$, $Q$ runs at 50\,MHz. Both loads together require 1.21\,$\mu$W; the dash excludes an unsupported total prediction (Appendix~\ref{app:extended}).
 \end{table}
 
 The measured clock-to-$Q$ delays are about 50\% longer than predicted, mostly because the 47\,ps pulse rises slowly and the step model ignores slopes through six gates. The setup time is more negative than predicted because data needs only to beat the slow pulse edge. The hold time is shorter than the pulse width: once the latch has flipped and holds itself, a late data change no longer matters.
@@ -267,15 +269,21 @@ The layouts reuse the Task~1 row and abut leaf cells hierarchically. NAND2 is 1.
 \toprule
 Metric & Theory & Schematic & Post-layout \\
 \midrule
-NAND2 input $A$, $t_{pHL}$ / $t_{pLH}$ (ps) & -- & 52.2 / 54.0 & 60.6 / 54.1 \\
-NAND2 input $B$, $t_{pHL}$ / $t_{pLH}$ (ps) & 47.6 ($t_{pd}$) & 54.0 / 56.4 & 62.2 / 56.1 \\
-Pulse width inside JKFF (ps) & 25--30 & 47.0 & 93.8--99.0 \\
-JKFF $t_{cq}$, $Q$ rising / falling (ps) & 92.3 / 79.6 & 138 / 117 & 241 / 211 \\
+NAND2 input $A$, $t_{pHL}$ / $t_{pLH}$ (ps) & 47.8 / 47.4 & 52.2 / 54.0 & 60.6 / 54.1 \\
+NAND2 input $B$, $t_{pHL}$ / $t_{pLH}$ (ps) & 47.8 / 47.4 & 54.0 / 56.4 & 62.2 / 56.1 \\
+NAND2 mean delay, A / B (ps) & 47.6 / 47.6 & 53.1 / 55.2 & 57.3 / 59.2 \\
+NAND2 A rise / fall (ps) & -- & 95.5 / 89.4 & 94.1 / 103.1 \\
+NAND2 B rise / fall (ps) & -- & 98.5 / 89.4 & 97.1 / 103.1 \\
+NAND2 power, A / B ($\mu$W) & 1.30 each & 1.34 / 1.39 & 1.40 / 1.44 \\
+JKFF $Q$ rise / fall (ps) & -- & 94.2 / 93.7 & 97.0 / 117.6 \\
+Pulse width inside JKFF (ps) & 21.7 & 47.0 & 93.8--99.0 \\
+JKFF $t_{cq}$, $Q$ rising / falling (ps) & 92.3 / 79.6 & 138 / 117 & 241 / 212 \\
 JKFF setup, set / reset (ps) & $-3.5$ & $-17.0$ / $-14.4$ & $-37.2$ / $-21.4$ \\
-JKFF hold, set / reset (ps) & 50.5 & 38.4 / 40.1 & 89.4 / 99.9 \\
+JKFF hold, set / reset (ps) & 25.2 & 38.4 / 40.1 & 89.4 / 99.9 \\
 JKFF power, toggle / 10-edge ($\mu$W) & -- & 3.57 / 2.55 & 5.87 / 4.28 \\
 \bottomrule
 \end{tabular}
+\par\small The common NAND estimate omits stack-node charge; 1.30\,$\mu$W covers output switching only. Dashes denote unmodelled slew or total power. The 25.4--30.1\,ps window is distinct from the five-stage prediction (Appendix~\ref{app:extended}).
 \end{table}
 
 \begin{figure}[htbp]
@@ -288,7 +296,7 @@ JKFF power, toggle / 10-edge ($\mu$W) & -- & 3.57 / 2.55 & 5.87 / 4.28 \\
 The NAND2 behaves like the inverter after extraction: the falling output slows by about 8\,ps and the rising output barely changes. The flip-flop changes much more (Table~\ref{tab:t2-post}, Figure~\ref{fig:t2-post}). Its clock-to-$Q$ delay rises by about 75\%, and the pulse roughly doubles to 96\,ps because every inverter in the delay chain now drives wire capacitance as well as the next gate. The single-row layout makes this worse: the feedback nets from $X$ and $\overline{X}$ and the pulse net run across most of the 16.4\,$\mu$m cell. The flip-flop still passes all ten functional edges after extraction with exactly one toggle per edge for $J=K=1$, so the wider pulse remains inside the race-free range. The price is a 64\% increase in toggling power and a hold time that more than doubles. A two-row layout with the latch beside the gating logic would shorten these nets.
 
 \section{Task 3: Synchronous BCD counter}
-\subsection{Logic design and theoretical timing}
+\subsection{Logic design and theoretical timing}\label{sec:logic}
 Four Task 2 JK flip-flops share one clock, so every bit changes on the same rising edge. Table~\ref{tab:t3-states} gives each transition and the JK inputs it requires. A bit that must toggle needs $J=K=1$, one that must hold needs $J=K=0$, and one that already has the target value leaves the other input free.
 
 \begin{table}[htbp]
@@ -325,9 +333,9 @@ The six unused states cannot lock up. Each reaches a legal state within two cloc
 \end{center}
 States 1011, 1101 and 1111 recover in one clock. A script applies the JK equations to all 16 states and checks every transition in the table.
 
-The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF test load, and ends at $J_3$, through NAND2, inverter (driving $J_2$, $K_2$ and the $J_3$ gate), NAND2 and inverter. With the Task 2 model, $t_{cq}=106.2$\,ps for this load, the logic takes 28.5\,ps and the setup time is $-3.5$\,ps. The minimum period is therefore 131.3\,ps, so $f_{max}=7.6$\,GHz. This step-input estimate is an upper bound; Task 1 already showed 12\% slower gates with 20\,ps edges, and the flip-flop pulse window may force a longer cycle.
+The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF test load, and ends at $J_3$, through NAND2, inverter (driving $J_2$, $K_2$ and the $J_3$ gate), NAND2 and inverter. With the Task 2 model, $t_{cq}=106.2$\,ps for this load, the logic takes 28.5\,ps and the setup time is $-3.5$\,ps. The minimum period is therefore 131.3\,ps, so $f_{max}=7.6$\,GHz. These are optimistic step-input estimates, not guaranteed bounds.
 
-Hold time is not a separate risk. The fastest input change after an edge, $K_1=Q_0$, arrives one full $t_{cq}$ later, well after the pulse ends at about 40\,ps.
+Hold must be checked separately. For example, the extracted $Q_0$ feedback changes about 290\,ps or more after the clock on average, versus a stand-alone hold requirement up to 99.9\,ps. This nominal comparison does not bound the earliest data arrival across corners.
 
 \subsection{Schematic simulation}
 The counter schematic instantiates the JKFF symbol four times with a shared clock and builds the next-state logic from three NAND2 and three inverter symbols (Figure~\ref{fig:t3-sch}). Each output $Q_3$--$Q_0$ carries 10\,fF. Check and Save reports no errors; the six warnings are the unused $\overline{Q}$ outputs of the first three flip-flops.
@@ -346,7 +354,7 @@ The counter schematic instantiates the JKFF symbol four times with a shared cloc
 \label{fig:t3-count}
 \end{figure}
 
-Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \dots, 9, 0, 1, 2, with the 1001 to 0000 rollover correct both times (Figure~\ref{fig:t3-count}). Separate runs start from each unused state through simulator initial conditions on the latch nodes; each follows the path predicted in Section~3.1, reaching 0100 or 0000 within two clocks (recovery waveforms in Appendix~\ref{app:evidence}).
+Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \dots, 9, 0, 1, 2, with the 1001 to 0000 rollover correct both times (Figure~\ref{fig:t3-count}). Separate runs start from each unused state through simulator initial conditions on the latch nodes; each follows the path predicted in Section~\ref{sec:logic}, reaching 0100 or 0000 within two clocks (recovery waveforms in Appendix~\ref{app:evidence}).
 
 Over the ten clocks from one settled 0000 to the next, the counter supply delivers 8.41\,$\mu$W at 100\,MHz, or 84.1\,fJ per count. The shortest working clock period, found by bisection to 5\,ps with 50\% duty cycle and 20\,ps edges, is 206\,ps (4.85\,GHz). The pass criterion is a correct state sampled 10\,ps before every clock edge over two full decades. Spot checks at seven longer periods from 210\,ps to 1.03\,ns also pass. The hand estimate of 131\,ps (7.6\,GHz) is 36\% too short, consistent with the 50\% longer clock-to-$Q$ delay measured on the flip-flop alone.
 
@@ -370,16 +378,19 @@ The counter places the four flip-flops and the next-state logic in one 3.2\,$\mu
 \toprule
 Metric & Theory & Schematic & Post-layout \\
 \midrule
-Count sequence and rollover & -- & correct & correct \\
+Count sequence and rollover & 0 to 9 to 0 & correct & correct \\
 Recovery from 1010--1111 & $\le 2$ clocks & $\le 2$ clocks & $\le 2$ clocks \\
 Minimum clock period (ps) & 131 & 206 & 445 \\
 Maximum frequency (GHz) & 7.6 & 4.85 & 2.25 \\
-$Q_0$ clock-to-$Q$, rising / falling (ps) & 106 / -- & 149 / 127 & 299 / 289 \\
-$Q_3$ clock-to-$Q$, rising / falling (ps) & -- & 139 / 117 & 249 / 226 \\
-Average power at 100\,MHz ($\mu$W) & -- & 8.41 & 16.36 \\
+$Q_0$ clock-to-$Q$, rise / fall (ps) & 106.2 / 93.5 & 149 / 127 & 299 / 290 \\
+$Q_1$ clock-to-$Q$, rise / fall (ps) & 95.8 / 83.1 & 141 / 120 & 258 / 242 \\
+$Q_2$ clock-to-$Q$, rise / fall (ps) & 95.8 / 83.1 & 141 / 120 & 262 / 245 \\
+$Q_3$ clock-to-$Q$, rising / falling (ps) & 92.3 / 79.6 & 138 / 117 & 249 / 226 \\
+Average power at 100\,MHz ($\mu$W) & -- & 8.41 & 16.35 \\
 Energy per count (fJ) & -- & 84.1 & 163.6 \\
 \bottomrule
 \end{tabular}
+\par\small Dashes denote total supply quantities not predicted by load charging alone (1.089\,$\mu$W or 10.89\,fJ/count). See Appendix~\ref{app:extended} for bit slews and internal power.
 \end{table}
 
 \begin{figure}[htbp]
@@ -408,12 +419,13 @@ Block & Area & \multicolumn{3}{c}{Delay or period (ps)} & Power \\
  & ($\mu$m$^2$) & Theory & Schematic & Layout & ($\mu$W) \\
 \midrule
 INV, $t_{pd}$ & 5.12 & 46.0 & 51.9 & 55.1 & 1.28 $\to$ 1.32 \\
-NAND2, worst $t_{pd}$ & 3.84 & 47.6 & 55.2 & 59.2 & 1.39 $\to$ 1.45 \\
+NAND2, worst $t_{pd}$ & 3.84 & 47.6 & 55.2 & 59.2 & 1.39 $\to$ 1.44 \\
 BUF (1$\times$--4$\times$), $t_{pd}$ & 5.76 & 24.7 & 38.8 & 48.7 & 1.77 $\to$ 2.02 \\
 JKFF, $t_{cq}$ ($Q$ rising) & 52.5 & 92.3 & 138 & 241 & 3.57 $\to$ 5.87 \\
-BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
+BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
 \bottomrule
 \end{tabular}
+\par\small INV is the stand-alone layout; the hierarchy uses INV\_STD ($2.56\,\mu$m$^2$), the reference for the buffer area ratio.
 \end{table}
 
 \begin{figure}[htbp]
@@ -425,7 +437,7 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.36 \\
 
 \paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio is 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the counter period (Figure~\ref{fig:summary}). Power follows the same order: $+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%. The single cells have only local Metal1 wiring, so extraction adds a few percent. The flip-flop (16.4\,$\mu$m) and counter (71.6\,$\mu$m) each lay out as one long row, so feedback, pulse and output nets cross most of the cell, and the flip-flop's pulse generator doubles its pulse width because every chain inverter drives extra wire. The counter compounds this with long Metal3 nets to the next-state logic and introduces clock coupling onto $Q_0$. Packing the flip-flop into two rows, placing the next-state logic beside the flip-flops it feeds, shielding the clock and buffering long nets would recover much of this loss.
 
-\paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 12\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
+\paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the INV and BUF switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 13\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
 
 \paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
 
@@ -585,6 +597,7 @@ $W_p$ (nm) & $t_{pHL}$ (ps) & $t_{pLH}$ (ps) & Difference (ps) \\
 \end{tabular}
 \end{table}
 
+\input{extended.tex}
 \section{Calculation scripts and data}
 \label{app:scripts}
 The hand calculations can be reproduced with three Python scripts:
@@ -593,7 +606,7 @@ The hand calculations can be reproduced with three Python scripts:
 \item \texttt{task2\_theory.py}: NAND2, pulse detector and flip-flop timing;
 \item \texttt{task3\_bcd.py}: counter equations, all 16 state transitions and the critical path.
 \end{itemize}
-The waveforms behind every measurement are saved as CSV files under \texttt{data/}.
+The CSV archive contains selected resampled traces, not every raw waveform. The native measurements and power breakdown are in \texttt{data/native.csv} and \texttt{data/power\_breakdown.csv}.
 
 \IfFileExists{gf45spclo/gf45spclo.tex}{%
   \clearpage

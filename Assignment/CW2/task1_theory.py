@@ -46,6 +46,11 @@ def switching_power(c_total):
 
 
 def main():
+    # Gate bias Cgg (Table 1) differs from the leakage-corrected transient Q/V.
+    print(f"On-bias gate sum: {0.911*WN + 0.971*WP:.5f} fF")
+    for k in (1, 4):
+        rc = math.log(9)*(C_LOAD/k + output_parasitic(WN, WP))
+        print(f"INV x{k} output tr/tf: {rc*R_P:.1f}/{rc*R_N:.1f} ps")
     wp_sym = symmetric_wp(WN)
     print(f'Equal-resistance PMOS width: {wp_sym * 1000:.1f} nm (Wp/Wn = {wp_sym / WN:.3f})')
 

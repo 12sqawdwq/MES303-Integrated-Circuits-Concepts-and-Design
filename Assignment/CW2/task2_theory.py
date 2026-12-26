@@ -1,7 +1,7 @@
 """Hand calculations for Task 2: NAND2 sizing, pulse detector width and JK flip-flop timing.
 
 Logical effort, with the Task 1 inverter (Wn = 240 nm, Wp = 450 nm) as the unit gate.
-Delays assume step inputs, so expect simulation to be slower (Task 1 measured about 12%).
+Delays assume step inputs, so expect simulation to be slower (Task 1 measured about 13%).
 """
 
 from task1_theory import C_IN_SCHEMATIC as C_U, C_LOAD, CDD_N, CDD_P, LN2, R_N, R_P, WN, WP
@@ -41,6 +41,11 @@ def main():
     pulse = inv(2 * C_NAND)  # P drives both gating NAND2 gates
     out = inv(C_LOAD)  # output inverter with the test load
 
+    from task1_theory import switching_power
+    cap = C_LOAD + P_NAND*C_U
+    print(f"NAND common HL/LH {LN2*R_N*cap:.1f}/{LN2*R_P*cap:.1f} ps, output switching {switching_power(cap):.2f} uW")
+    print("JK external uW (toggle, sequence):", switching_power(10), switching_power(6))
+    print(f"Five-stage hold estimate: {ps(pulse_b+pulse-data+4*inv(C_U)+inv(C_NAND)):.1f} ps")
     for n in (3, 5, 7):
         chain = (n - 1) * inv(C_U) + inv(C_NAND)
         print(f'PTD with {n} inverters: ideal pulse width {ps(chain):.1f} ps')

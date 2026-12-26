@@ -57,6 +57,12 @@ def main():
     latch = nand(2 * C_NAND + C_U)
     q0_fanout = 4 * C_NAND  # NAND2 for J1 and J2, and the K1 and K3 gates
     tcq = pulse + nand(C_NAND) + 2 * latch + inv(C_LOAD + q0_fanout)
+    # A1 takes Q3B, not Q3. Q1 and Q2 each drive one logic input.
+    for bit, fanout in enumerate((4, 1, 1, 0)):
+        rise = ps(pulse + nand(C_NAND) + 2*latch + inv(C_LOAD + fanout*C_NAND))
+        print(f"Q{bit} rise/fall {rise:.1f}/{rise-ps(latch):.1f} ps")
+    charges = sum(x < y for s in range(10) for x, y in zip(bits(s), bits(next_state(s))))
+    print("External fJ/count:", charges*C_LOAD*1.1**2/10)
     logic = nand(C_U) + inv(3 * C_NAND) + nand(C_U) + inv(C_NAND)
     data_to_gate = nand(C_U) + inv(C_NAND)
     setup = data_to_gate - pulse

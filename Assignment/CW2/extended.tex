@@ -1,0 +1,86 @@
+\clearpage
+\section{Extended analytical models for parasitic and non-ideal effects}
+\label{app:extended}
+\subsection{Effective capacitance and nonlinear edges}
+The on-bias gate sum is $0.911(0.240)+0.971(0.450)=0.65559$\,fF.
+It describes two separately biased devices, not the charge drawn during inversion.
+For the schematic inverter, integrate input current over 10--15 and 15--20\,ns,
+subtracting the final 0.5\,ns idle current of each destination state times 5\,ns.
+The two values of $|\Delta Q|/1.1$ are 0.58704 and 0.58701\,fF.
+This transient definition includes gate--drain feedback. Output diffusion
+instead uses off-state drain capacitance at $|V_{DS}|=V_{DD}/2$.
+
+A single pole gives $t_{10-90}=\ln(9)R(C_L+C_d)$; for the buffer use
+$R/4$ and $4C_d$ at the last stage. Relative to these predictions, schematic
+edges are about 37--39\% shorter for INV and 28--29\% shorter for BUF.
+In reality $dt=C(V)|dV|/|I(V,V_{in})|$: saturation, changing capacitance
+and input slew invalidate a constant resistance across the swing.
+
+\subsection{NAND stack charge}
+For the falling output, let $R_b$ connect the stack node $X$ to ground
+and $R_a$ connect it to $Y$. Integrating the linear discharge equations gives
+\[
+ \int_0^\infty V_Y(t)\,dt/V_{DD}
+ =(R_a+R_b)C_Y+R_b C_X V_X(0)/V_{DD}.
+\]
+This is a waveform area, not a 50\% crossing. With $B$ already high,
+$X$ starts discharged. Switching $B$ last instead leaves charge on $X$;
+on a rising output the upper device can also couple $X$ to $Y$.
+Without independent $C_X$ and initial voltages the basic model predicts
+one pair of delays, not a pin-specific correction.
+
+\subsection{Internal switching and short-circuit current}
+For a window $T$, $P_L=\sum_i N_{01,i}C_{L,i}V_{DD}^2/T$.
+The supply residual $P_{\rm avg}-P_L$ includes internal charging,
+overlap current, leakage and load-model error. Internal full swings would
+contribute $\sum_j\alpha_j C_jV_{DD}^2 f$; a narrow glitch need not charge
+a node fully. Supply current alone cannot separate this from overlap current.
+
+\begin{center}
+\includegraphics[width=\linewidth]{data/power_breakdown.pdf}
+\end{center}
+The gates use 10--20\,ns. The JK sequence (0--100\,ns) charges each
+output three times, giving 0.726\,$\mu$W. The toggle interval (50--70\,ns)
+charges each once. In 100--200\,ns the counter charges its four loads
+5, 2, 1 and 1 times. Its residual grows from 7.325 to 15.266\,$\mu$W
+at unchanged external activity; this difference is not a direct measure of wire loss.
+
+\subsection{State-dependent leakage}
+Estimate $P_{\rm leak}=V_{DD}\sum_s w_s I_{\rm idle}(s)$ using stable
+states and their occupancy fractions. Series devices change the intermediate
+voltage and hence the off current. For sequential cells retain the stored bit
+and clock phase, not just the input vector. Until matched idle currents are
+available, the plot keeps leakage in the residual.
+
+\subsection{Pulse width and feedback}
+The five-stage chain predicts 21.7\,ps, below the approximate
+25.4--30.1\,ps window. The corresponding hold estimate is
+$3.5+21.7=25.2$\,ps, not a guarantee of capture. In the extracted circuit
+the pulse spans about 94--99\,ps. In the 10\,ps export, consecutive toggles starting high, low and high
+give about 98.7, 93.6 and 98.7\,ps; holds cluster near 94.7\,ps even
+with different stored bits. State-dependent gate loading can change
+the crossing times; a width range alone cannot identify the cause.
+A successful toggle tests one waveform, not the upper race boundary.
+
+\subsection{Fanout, wire delay and coupling}
+The additional NAND input counts on $Q_0$ through $Q_3$ are 4, 1, 1, 0:
+the enable gate uses $\overline{Q_3}$. Add $n C_{\rm NAND}$ to the
+10\,fF output load in the final inverter delay. Native mean 10--90\%
+rise and 90--10\% fall times over the second decade are:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Rise / fall (ps) & $Q_0$ & $Q_1$ & $Q_2$ & $Q_3$\\
+\midrule
+Schematic & 116.9 / 117.7 & 97.9 / 100.8 & 97.5 / 101.1 & 94.2 / 93.3\\
+Extracted & 211.4 / 258.1 & 107.3 / 152.2 & 113.5 / 153.3 & 97.2 / 128.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+A wire tree adds a first moment $\sum_e R_e C_{\rm downstream,e}$.
+For a floating victim and an abrupt clock step,
+$\Delta V_Q=C_c\Delta V_{\rm CLK}/C_{\rm total}$.
+If the 12.1\,fF extracted total includes the 3.87\,fF coupling but excludes
+the 10\,fF test load, the step estimate is $1.1(3.87)/22.1=0.193$\,V.
+The observed 0.147\,V excursion is smaller; a finite clock edge and an
+active pull-down allow charge to leave during injection.

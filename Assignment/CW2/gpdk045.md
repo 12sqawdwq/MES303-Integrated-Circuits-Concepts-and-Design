@@ -11,7 +11,7 @@
 | PVS | 23.1 | DRC and LVS |
 | Quantus | 23.1 | RC extraction with the kit's `qrc/typical` |
 
-The Virtuoso GUI has not been verified, because X11 forwarding does not reach the server yet.
+The archived figures were captured in a graphical session. The batch flow below does not require an active display.
 
 ## Set up a project
 
@@ -77,4 +77,4 @@ Same bench, TT, 1.1 V, 25 °C, second cycle. Rise and fall times use 10–90% of
 | Fall time (ps) | 89.940 | 105.603 | +17.4% |
 | Power (µW) | 1.28037 | 1.31884 | +3.0% |
 
-The switching charge on the 10 fF load alone is 10 fF × (1.1 V)² × 100 MHz = 1.21 µW. Device and wiring capacitance and short-circuit current account for the rest. Extraction slows the falling output and leaves the schematic sizing asymmetric by about 11 ps. Task 1 should re-balance Wp against the post-layout delays.
+The external switching power on the 10 fF load alone is 10 fF × (1.1 V)² × 100 MHz = 1.21 µW. Device and wiring capacitance and short-circuit current account for the rest. Extraction slows the falling output and leaves the schematic sizing asymmetric by about 11 ps. The extracted width sweep balances delays near 360 nm; the comparison retains 450 nm.

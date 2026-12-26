@@ -58,7 +58,7 @@ Read the outputs from Q3 down to Q0. At count 9 the bits are `1001`; the next ed
 | Shortest passing period | 206 ps | 445 ps |
 | Highest passing frequency | 4.85 GHz | 2.25 GHz |
 | Q0 rising clock-to-Q | 149 ps | 299 ps |
-| Average power at 100 MHz | 8.41 µW | 16.36 µW |
+| Average power at 100 MHz | 8.41 µW | 16.35 µW |
 | Energy per count at 100 MHz | 84.1 fJ | 163.6 fJ |
 
 | Physical checks | Timing at the same clock edge |
@@ -101,3 +101,16 @@ pdflatex -halt-on-error report.tex
 ```
 
 The template uses A4, 12 pt body text and 2 cm margins. The build fails above 30 main pages, including pending figures. Add supplementary material after `\appendix`. Check annotations and embedded figures separately for legibility, units and the 11 pt minimum.
+
+### Native transient measurements
+
+From the archived GPDK045 working directory with its original mesim reader, run
+`python3 -B extract_native.py > native.csv` (or pipe the script to Python over SSH).
+Only copy the summary to `data/native.csv`. The file contains per-pin means of
+interpolated 10–90% edges and 50% delays. Power is for the whole DUT and repeats
+across pins; never add it across rows. The original BUF fall is 34.744 ps;
+the 1 ps export gives 34.762 ps. Use native values before rounding.
+
+Run `python power_breakdown.py` in CW2 with Matplotlib. Optional
+`data/leakage.csv` must contain case,view,leak_uW for every stimulus and view,
+weighted by state occupancy. Blank leakage means unavailable, not zero.
