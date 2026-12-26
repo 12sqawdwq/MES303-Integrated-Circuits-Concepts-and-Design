@@ -55,7 +55,7 @@
 \addcontentsline{toc}{section}{Introduction}
 The assignment asks for three building blocks in the GPDK045 45\,nm process, taken through the full design flow: schematic, layout, DRC and LVS, parasitic extraction and post-layout simulation. Each later task reuses the cells of the earlier ones, so the report follows the same order and compares theory, schematic and post-layout results at every level.
 
-\paragraph{Tools and process.} Cadence Virtuoso IC23.1 for schematics, symbols and layout; Spectre 23.1 for simulation, viewed in ViVA; PVS 23.1 for DRC and LVS; Quantus 23.1 with the kit's typical QRC data for extraction. All devices are the 1.1\,V standard-threshold \texttt{nmos1v} and \texttt{pmos1v} from the GPDK045 v6.0 kit~\cite{gpdkref,gpdkmodel}, with $L=45$\,nm, simulated at the typical corner, 1.1\,V and 25\,$^\circ$C.
+\paragraph{Tools and process.} Cadence Virtuoso IC23.1 is used for schematics, symbols and layout; Spectre 23.1 for simulation (viewed in ViVA); PVS 23.1 for DRC and LVS; and Quantus 23.1 with the kit's typical QRC data for parasitic extraction. All circuits use the 1.1\,V standard-threshold NMOS and PMOS devices from the GPDK045 v6.0 kit~\cite{gpdkref,gpdkmodel} ($L=45$\,nm), simulated at the typical corner, 1.1\,V and 25\,$^\circ$C.
 
 \paragraph{Common test conditions.} Inputs switch between 0 and 1.1\,V with 20\,ps linear edges and a 10\,ns period (100\,MHz). Every measured output drives 10\,fF to ground. Propagation delays are measured between 50\% crossings and named by the output direction; rise and fall times are measured between 10\% and 90\% of the supply. Power is the energy delivered by a dedicated supply for the device under test over whole periods, divided by the time. Schematic and post-layout runs use identical testbenches, changing only the netlist view. Ideal stimulus drivers, including the clock source, are excluded. Relative prediction errors use (simulation minus theory) divided by theory. Noise margins use the rail approximation $V_{OL}=0$, $V_{OH}=V_{DD}$.
 
@@ -63,7 +63,7 @@ The assignment asks for three building blocks in the GPDK045 45\,nm process, tak
 
 \section{Task 1: Inverter and buffer}
 \subsection{Theoretical sizing and predictions}
-All devices are GPDK045 \texttt{nmos1v} and \texttt{pmos1v} with $L=45$\,nm, simulated with the typical corner at 1.1\,V and 25\,$^\circ$C. Table~\ref{tab:t1-devices} lists the parameters extracted from Spectre for the hand calculations. Each resistance is the mean of $V_{DS}/I_D$ at $|V_{DS}|=V_{DD}$ and $V_{DD}/2$ with $|V_{GS}|=V_{DD}$. Drain capacitances include the junctions.
+The first task establishes a symmetric unit CMOS inverter and a two-stage driving buffer in the 45\,nm GPDK045 technology, forming the standard-cell foundation reused throughout Tasks~2 and~3. To ground the analytical sizing and delay models in realistic device behaviour, nominal 1.1\,V NMOS and PMOS parameters ($L=45$\,nm, typical corner at 25\,$^\circ$C) were characterised in Spectre and summarised in Table~\ref{tab:t1-devices}. Each equivalent on-resistance is evaluated as the mean of $V_{DS}/I_D$ at $|V_{DS}|=V_{DD}$ and $V_{DD}/2$ under $|V_{GS}|=V_{DD}$, while the off-state drain capacitances include junction contributions.
 
 \begin{table}[htbp]
 \centering
