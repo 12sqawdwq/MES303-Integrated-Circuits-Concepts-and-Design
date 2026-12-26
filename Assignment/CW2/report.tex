@@ -418,13 +418,13 @@ Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \do
 Over the ten clocks from one settled 0000 to the next, the counter supply delivers 8.41\,$\mu$W at 100\,MHz, or 84.1\,fJ per count. The shortest working clock period, found by bisection to 5\,ps with 50\% duty cycle and 20\,ps edges, is 206\,ps (4.85\,GHz). The pass criterion is a correct state sampled 10\,ps before every clock edge over two full decades. Spot checks at seven longer periods from 210\,ps to 1.03\,ns also pass. The hand estimate of 131\,ps (7.6\,GHz) is 36\% too short, consistent with the 50\% longer clock-to-$Q$ delay measured on the flip-flop alone.
 
 \subsection{Layout, verification and post-layout simulation}
-To isolate how top-level floorplanning and interconnect affect a synchronous sequential block, the BCD counter was physically implemented with two distinct layouts while holding the schematic (\texttt{BCD}) and all leaf-cell layouts (\texttt{JKFF}, \texttt{NAND2} and \texttt{INV\_STD}) completely unchanged. Both floorplans share the same Task~1 row pitch, pass PVS DRC (0 results) and PVS LVS (MATCH against \texttt{BCD}), undergo Quantus RC extraction (\texttt{qrc/typical}), and are evaluated on the identical Spectre testbench (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF per output):
+To isolate how top-level floorplanning and interconnect affect a synchronous sequential block, the BCD counter was physically implemented with two layouts while keeping the counter schematic and all leaf-cell layouts (JK flip-flop, NAND2 and compact inverter) unchanged. Both layouts share the same Task~1 row pitch, pass PVS DRC (0 results) and PVS LVS (MATCH against the counter schematic), undergo Quantus RC extraction with the kit's typical QRC data, and are evaluated on the identical Spectre testbench (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF per output):
 \begin{enumerate}
-\item \textbf{Floorplan~1 (Single-row baseline, \texttt{BCD})}: a direct one-row abutment of all cells, establishing the pre-to-post-layout baseline and exposing long-wire and crosstalk bottlenecks.
-\item \textbf{Floorplan~2 (4-row bit-slice, \texttt{BCD\_4ROW})}: a compact four-row mirrored bit-slice designed specifically to shorten the clock spine, isolate $Q_0$ from the clock, and recover post-layout speed.
+\item \textbf{Single-row baseline}: a direct one-row abutment of all cells, establishing the pre-to-post-layout baseline and exposing long-wire and crosstalk bottlenecks.
+\item \textbf{Four-row bit-slice layout}: a compact four-row mirrored bit-slice designed to shorten the clock spine, isolate $Q_0$ from the clock, and recover post-layout speed.
 \end{enumerate}
 
-\paragraph{Floorplan 1: Single-row baseline (\texttt{BCD}).}
+\paragraph{Single-row baseline.}
 The baseline abuts all four JK flip-flops and the three NAND2--inverter next-state pairs in a single 3.2\,$\mu$m row, 71.6\,$\mu$m wide (229.1\,$\mu$m$^2$, aspect ratio 22.4:1), with eleven shared signal and clock nets routed on Metal3 tracks above the row (Figure~\ref{fig:t3-layout}; enlarged left and right halves appear in Appendix~\ref{app:atlas}). PVS DRC reports 0 results, LVS matches, and Quantus extracts the layout without errors.
 
 \begin{figure}[htbp]
@@ -432,13 +432,13 @@ The baseline abuts all four JK flip-flops and the three NAND2--inverter next-sta
 \includegraphics[width=\linewidth]{figures/task3/bcd_layout.png}\\[4pt]
 \includegraphics[width=\linewidth]{figures/task3/bcd_layout_left.png}\\[4pt]
 \includegraphics[width=0.4\linewidth]{figures/task3/bcd_drc_lvs_pass.png}
-\caption{Floorplan~1 (single-row baseline \texttt{BCD}) in Virtuoso: full 71.6\,$\mu$m row (top), enlarged left half (middle), and PVS DRC/LVS summary (bottom).}
+\caption{Single-row baseline layout in Virtuoso: full 71.6\,$\mu$m row (top), enlarged left half (middle), and PVS DRC/LVS summary (bottom).}
 \label{fig:t3-layout}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{BCD counter baseline (\texttt{BCD}): theory, schematic and single-row post-layout results.}
+\caption{BCD counter baseline: theory, schematic and single-row post-layout results.}
 \label{tab:t3-post}
 \begin{tabular}{lrrr}
 \toprule
@@ -462,43 +462,43 @@ Energy per count (fJ) & -- & 84.1 & 163.6 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/task3/bcd_post_two_decades.png}
-\caption{Floorplan~1 post-layout counter outputs at 100\,MHz over two decades (Virtuoso ViVA). Short spikes on $Q_0$ at each clock edge are capacitive coupling from the clock.}
+\caption{Single-row post-layout counter outputs at 100\,MHz over two decades (Virtuoso ViVA). Short spikes on $Q_0$ at each clock edge are capacitive coupling from the clock.}
 \label{fig:t3-post}
 \end{figure}
 
-\emph{Baseline results and bottlenecks.} After extraction, Floorplan~1 remains fully functional: it counts two complete decades at 100\,MHz and recovers from all six unused states within two clocks (Table~\ref{tab:t3-post}, Figure~\ref{fig:t3-post}). The four flip-flops see a clock skew of 0.26\,ps under the ideal clock source. However, the extreme 22.4:1 strip introduces two clear physical penalties:
+\emph{Baseline results and bottlenecks.} After extraction, the single-row layout remains fully functional: it counts two complete decades at 100\,MHz and recovers from all six unused states within two clocks (Table~\ref{tab:t3-post}, Figure~\ref{fig:t3-post}). The four flip-flops see a clock skew of 0.26\,ps under the ideal clock source. However, the extreme 22.4:1 strip introduces two clear physical penalties:
 \begin{itemize}
 \item \textbf{Severe delay and power growth:} Clock-to-$Q$ roughly doubles (e.g.\ $Q_0$ rising from 149 to 299\,ps), minimum period grows by 116\% (206 to 445\,ps, dropping $f_{max}$ from 4.85 to 2.25\,GHz), and energy per count nearly doubles (84.1 to 163.6\,fJ) because outputs and feedback signals traverse long Metal3 buses. As Figure~\ref{fig:carry} confirms, the speed limit occurs on the eighth edge ($7\to 8$ carry): at 201\,ps (schematic) and 440\,ps (extracted), late arrival of $J_3$ causes internal node $X$ to fall back before $Q_3$ latches.
-\item \textbf{Clock-to-$Q_0$ crosstalk:} Because $Q_0$ and \texttt{CLK} run side by side across the single row, 3.87\,fF of the 12.03\,fF on $Q_0$ couples directly to the clock. Each rising clock edge pulls a low $Q_0$ up to 0.147\,V (overall swing $-0.146$ to 1.244\,V), whereas the other outputs remain within 13\,mV of the rails (0.02\,fF coupling). Replacing the mutual capacitance with ground shunts drops the first spike to 3\,mV (Appendix~\ref{app:checks}), proving that parallel top-level routing is the root cause.
+\item \textbf{Clock-to-$Q_0$ crosstalk:} Because $Q_0$ and the clock run side by side across the single row, 3.87\,fF of the 12.03\,fF on $Q_0$ couples directly to the clock. Each rising clock edge pulls a low $Q_0$ up to 0.147\,V (overall swing $-0.146$ to 1.244\,V), whereas the other outputs remain within 13\,mV of the rails (0.02\,fF coupling). Replacing the mutual capacitance with ground shunts drops the first spike to 3\,mV (Appendix~\ref{app:checks}), proving that parallel top-level routing is the root cause.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.83\linewidth]{data/verification/failure.pdf}
-\caption{Capture at the eighth edge ($7\to 8$ carry). Solid traces fail; dashed traces pass. At 201\,ps (left, schematic) and 440\,ps (right, Floorplan~1 extracted), late $J_3$ causes $X$ to fall back and $Q_3$ misses the carry (Appendix~\ref{app:checks}).}
+\caption{Capture at the eighth edge ($7\to 8$ carry). Solid traces fail; dashed traces pass. At 201\,ps (left, schematic) and 440\,ps (right, single-row extracted), late $J_3$ causes $X$ to fall back and $Q_3$ misses the carry (Appendix~\ref{app:checks}).}
 \label{fig:carry}
 \end{figure}
 
-\paragraph{Floorplan 2: 4-row bit-slice optimisation (\texttt{BCD\_4ROW}).}
-To resolve both bottlenecks without changing any transistor or leaf cell, a second top-level layout stacks the four \texttt{JKFF} cells vertically in four rows (Figure~\ref{fig:t3-4row}). Rows~1 and~3 are mirrored horizontally (\texttt{R0/MX/R0/MX}) so adjacent rows pair matching supply rails and merge N-wells. Each next-state pair ($J_1$--$J_3$) sits at the right-hand end of the row it drives, separated from the flip-flop column by a five-track Metal2 routing channel for the five inter-row signals ($Q_0$, $Q_1$, $Q_2$, $\overline{Q_3}$ and $J_2$). Crucially, all four \texttt{CLK} pins align vertically at $x=3.3\,\mu$m, so a single short vertical Metal2 spine joins them using only 1.2\,$\mu$m of new bridge wire (versus 55.2\,$\mu$m on Metal3 in Floorplan~1), physically separating the clock from $Q_0$.
+\paragraph{Four-row bit-slice layout.}
+To resolve both bottlenecks without changing any transistor or leaf cell, a second top-level layout stacks the four JK flip-flops vertically in four rows (Figure~\ref{fig:t3-4row}). Rows~1 and~3 are mirrored horizontally so that adjacent rows pair matching supply rails and merge N-wells. Each next-state pair ($J_1$--$J_3$) sits at the right-hand end of the row it drives, separated from the flip-flop column by a five-track Metal2 routing channel for the five inter-row signals ($Q_0$, $Q_1$, $Q_2$, $\overline{Q_3}$ and $J_2$). Crucially, all four clock pins align vertically at $x=3.3\,\mu$m, so a single short vertical Metal2 spine joins them using only 1.2\,$\mu$m of new bridge wire (versus 55.2\,$\mu$m on Metal3 in the single-row layout), physically separating the clock from $Q_0$.
 
-Because every leaf cell's Metal2 pin column spans $y=0.2$ to $3.0\,\mu$m, overlapping neighbouring 0.4\,$\mu$m rails would short mirrored pins together. The rails therefore abut to form 0.8\,$\mu$m double rails, giving a $20.4\times 12.8\,\mu$m footprint (aspect ratio 1.59:1, area 261.1\,$\mu$m$^2$). Two local DRC fixes clean the double-rail seam: a continuous implant strip merges facing tap implants (clearing \texttt{NIMP/PIMP.SP.1}), and every Via1 on the wide rail is doubled (\texttt{VIA1.X.1}). PVS then passes with 0 DRC results and LVS MATCH against the unchanged \texttt{BCD} schematic, and Quantus extracts cleanly.
+Because every leaf cell's Metal2 pin column spans $y=0.2$ to $3.0\,\mu$m, overlapping neighbouring 0.4\,$\mu$m rails would short mirrored pins together. The rails therefore abut to form 0.8\,$\mu$m double rails, giving a $20.4\times 12.8\,\mu$m footprint (aspect ratio 1.59:1, area 261.1\,$\mu$m$^2$). Two local DRC fixes clean the double-rail seam: a continuous implant strip merges facing tap implants (clearing NIMP/PIMP.SP.1), and every Via1 on the wide rail is doubled (VIA1.X.1). PVS then passes with 0 DRC results and LVS MATCH against the unchanged counter schematic, and Quantus extracts cleanly.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/task3/bcd_4row_layout.png}\hfill
 \includegraphics[width=0.36\linewidth]{figures/task3/bcd_4row_drc_lvs_pass.png}
-\caption{Floorplan~2 (4-row bit-slice \texttt{BCD\_4ROW}) in Virtuoso (left, $20.4\times12.8\,\mu$m, FF0 in the bottom row) and its PVS DRC/LVS summary (right).}
+\caption{Four-row bit-slice layout in Virtuoso (left, $20.4\times12.8\,\mu$m, FF0 in the bottom row) and its PVS DRC/LVS summary (right).}
 \label{fig:t3-4row}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{Direct post-layout comparison: Floorplan~1 (single-row baseline) versus Floorplan~2 (4-row bit-slice) on the identical bench (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF per output).}
+\caption{Direct post-layout comparison: single-row baseline versus four-row bit-slice on the identical bench (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF per output).}
 \label{tab:t3-4row}
 \begin{tabular}{lrrr}
 \toprule
-Metric & 1-row (FP1) & 4-row (FP2) & Change \\
+Metric & Single row & Four-row & Change \\
 \midrule
 Footprint ($\mu$m) & $71.6\times3.2$ & $20.4\times12.8$ & -- \\
 Aspect ratio; area ($\mu$m$^2$) & 22.4:1; 229.1 & 1.59:1; 261.1 & $+14$\% area \\
@@ -520,11 +520,11 @@ Two decades; recovery from 1010--1111 & pass; $\le2$ clocks & pass; $\le2$ clock
 \par\small Wire lengths are top-level Metal2/Metal3 spans. Skew is the spread of the four flip-flops' mean CLK arrival. Full data are archived in \texttt{data/task3/bcd\_4row\_compare.csv}.
 \end{table}
 
-\emph{4-row results and trade-offs.} Table~\ref{tab:t3-4row} and Figure~\ref{fig:t3-4row-post} compare the two floorplans side by side on the identical bench. Floorplan~2 passes 22-edge counting at 100\,MHz and $\le 2$-clock recovery from all six unused states, while delivering four measurable improvements:
+\emph{Four-row results and trade-offs.} Table~\ref{tab:t3-4row} and Figure~\ref{fig:t3-4row-post} compare the two layouts side by side on the identical bench. The four-row layout passes 22-edge counting at 100\,MHz and $\le 2$-clock recovery from all six unused states, while delivering four measurable improvements:
 \begin{itemize}
-\item \textbf{Crosstalk eliminated:} Quantus extracts no $Q_0$--CLK coupling capacitance, cutting the clock-edge spike on a low $Q_0$ by 99\% (from 147 to 1.3\,mV) and reducing clock skew by 88\% (0.26 to 0.03\,ps).
+\item \textbf{Crosstalk eliminated:} Quantus extracts no $Q_0$--clock coupling capacitance, cutting the clock-edge spike on a low $Q_0$ by 99\% (from 147 to 1.3\,mV) and reducing clock skew by 88\% (0.26 to 0.03\,ps).
 \item \textbf{Critical path accelerated:} Halving $Q_0$ total capacitance (12.03 to 6.34\,fF) speeds $Q_0$ clock-to-$Q$ by 23--36\,ps and reduces the minimum passing period by 9.2\% (445 to 404\,ps, raising $f_{max}$ by 10\% to 2.47\,GHz; 404\,ps passes all 22 edges and 399\,ps fails).
-\item \textbf{Power trimmed:} Lower \texttt{CLK} and $Q_0$ wiring capacitance reduces 100\,MHz power by 2.4\% (16.35 to 15.96\,$\mu$W).
+\item \textbf{Power trimmed:} Lower clock and $Q_0$ wiring capacitance reduces 100\,MHz power by 2.4\% (16.35 to 15.96\,$\mu$W).
 \item \textbf{Area and local trade-offs:} The bit-slice costs 14\% more area (empty right-hand space on row~0 plus the Metal2 riser channel and double rails), $J_1$--$J_3$ cross their own rows (19.0--21.7\,$\mu$m) to reach left-edge $J$ pins, and $Q_1$ rises 6.5\,ps later due to its inter-row riser (1.26 to 2.24\,fF). An enlarged view of the routing channel is given in Appendix~\ref{app:atlas}.
 \end{itemize}
 
@@ -532,7 +532,7 @@ Two decades; recovery from 1010--1111 & pass; $\le2$ clocks & pass; $\le2$ clock
 \centering
 \includegraphics[width=0.49\linewidth]{figures/task3/bcd_4row_post_two_decades.png}\hfill
 \includegraphics[width=0.49\linewidth]{figures/task3/bcd_4row_q0_spike.png}
-\caption{Floorplan~2 post-layout outputs at 100\,MHz over two decades (left) and $Q_0$ at the 11th rising clock edge comparing both floorplans (right, Virtuoso ViVA). The 147\,mV clock spike of Floorplan~1 is eliminated.}
+\caption{Four-row post-layout outputs at 100\,MHz over two decades (left) and $Q_0$ at the 11th rising clock edge comparing both layouts (right, Virtuoso ViVA). The 147\,mV clock spike of the single-row baseline is eliminated.}
 \label{fig:t3-4row-post}
 \end{figure}
 \section{Conclusion}
