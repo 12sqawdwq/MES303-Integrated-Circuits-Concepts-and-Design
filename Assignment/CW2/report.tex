@@ -1,6 +1,7 @@
 \documentclass[12pt,a4paper]{article}
 \usepackage[margin=2cm,includefoot]{geometry}
 \usepackage{amsmath,booktabs,graphicx}
+\usepackage[tableposition=top,skip=6pt,font=small,labelfont=bf]{caption}
 \usepackage{tikz}
 % Gray order in both directions; each list contains four row-major rows.
 \newcommand{\excmap}[4]{%
@@ -108,13 +109,13 @@ The mean simulated delay exceeds the prediction by 13\%. The finite ramp changes
 The buffer drives the same 10\,fF load from an effective input capacitance of one inverter (Appendix~\ref{app:extended}), $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
 \subsection{Schematic simulation}
-Each cell has its own schematic and symbol, and the buffer instantiates the inverter symbol followed by a 4$\times$ inverter (INVX4, two fingers of 480\,nm NMOS and 900\,nm PMOS; Figure~\ref{fig:t1-sch}). The testbenches use the symbols with a 10\,fF output load, the Task~1 transient stimulus and a dedicated supply for the device under test. Drain and source areas follow the model defaults for each width. Figure~\ref{fig:t1-vtc} shows the DC transfer curves and Table~\ref{tab:t1-pre} the extracted figures. $V_{IL}$ and $V_{IH}$ are the points where the gain magnitude is 1.
+Each cell has its own schematic and symbol, and the buffer instantiates the unit inverter followed by a 4$\times$ output inverter (two fingers of 480\,nm NMOS and 900\,nm PMOS; Figure~\ref{fig:t1-sch}). The testbenches use the symbols with a 10\,fF output load, the Task~1 transient stimulus and a dedicated supply for the device under test. Drain and source areas follow the model defaults for each width. Figure~\ref{fig:t1-vtc} shows the DC transfer curves and Table~\ref{tab:t1-pre} the extracted figures. $V_{IL}$ and $V_{IH}$ are the points where the gain magnitude is 1.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.48\linewidth]{figures/task1/buf_schematic.png}\hfill
 \includegraphics[width=0.48\linewidth]{figures/task1/invx4_schematic.png}
-\caption{Task~1 schematics in Virtuoso: two-stage buffer instantiating INV and INVX4 (left), and the two-finger 4$\times$ output stage INVX4 (right).}
+\caption{Task~1 schematics in Virtuoso: two-stage buffer instantiating the unit and 4$\times$ inverters (left), and the two-finger 4$\times$ output stage (right).}
 \label{fig:t1-sch}
 \end{figure}
 
@@ -157,17 +158,17 @@ $V_M$ sits 10\,mV below $V_{DD}/2$ because the PMOS was sized for equal delay ra
 The buffer cuts the delay into 10\,fF from 51.9 to 38.8\,ps and the 10--90\% output edge from about 91 to 29\,ps, at 38\% more power. Hand analysis predicted 46.0 and 24.7\,ps. Simulated delays exceed predictions by 13\% for INV and 57\% for BUF. At low stage effort the input slope dominates: $N1$ takes 21--22\,ps to swing, as long as the delay predicted for each stage, and the step-input model ignores it. Stage delays measured from $N1$ are 16.1\,ps for the first stage and 22.6\,ps for the second, against 12.0 and 12.7\,ps predicted. Measured power agrees within 4\% of the 1.71\,$\mu$W estimate.
 
 \subsection{Layout, verification and post-layout simulation}
-All cells share a 3.2\,$\mu$m row with 0.4\,$\mu$m Metal1 supply rails, the N-well boundary at 1.6\,$\mu$m and a 0.2\,$\mu$m site grid. Pins are vertical Metal2 bars inset from the cell edges, so neighbouring cells abut and connect on Metal3. The first inverter layout (5.12\,$\mu$m$^2$) runs $A$ and $Y$ to the cell edge and cannot abut, so the buffer uses a compact version with the same transistors (INV\_STD, 0.8$\times$3.2\,$\mu$m) followed by INVX4 (1.0$\times$3.2\,$\mu$m). The abutted buffer occupies 1.8$\times$3.2 = 5.76\,$\mu$m$^2$ (Figure~\ref{fig:t1-buf-layout}).
+All cells share a 3.2\,$\mu$m row with 0.4\,$\mu$m Metal1 supply rails, the N-well boundary at 1.6\,$\mu$m and a 0.2\,$\mu$m site grid. Pins are vertical Metal2 bars inset from the cell edges, so neighbouring cells abut and connect on Metal3. The first inverter layout (5.12\,$\mu$m$^2$) runs $A$ and $Y$ to the cell edge and cannot abut, so the buffer uses a compact version with the same transistors (0.8$\times$3.2\,$\mu$m) followed by the two-finger 4$\times$ output stage (1.0$\times$3.2\,$\mu$m). The abutted buffer occupies 1.8$\times$3.2 = 5.76\,$\mu$m$^2$ (Figure~\ref{fig:t1-buf-layout}).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/task1/buf_layout.png}\hfill
 \includegraphics[width=0.36\linewidth]{figures/task1/buf_drc_lvs_pass.png}
-\caption{Buffer layout in Virtuoso (left: INV\_STD, right: INVX4 with two fingers) and the PVS reports: 562 rule checks with 0 DRC results, and LVS MATCH.}
+\caption{Buffer layout in Virtuoso (left: compact unit inverter; right: two-finger 4$\times$ output stage) and the PVS reports: 562 rule checks with 0 DRC results, and LVS MATCH.}
 \label{fig:t1-buf-layout}
 \end{figure}
 
-PVS DRC reports no violations for the inverter, INVX4 and buffer, and PVS LVS matches each layout to its schematic (see Appendix~\ref{app:evidence} for the INVX4 verification summary and buffer supply-current waveform). Quantus extracted resistance and capacitance with the kit's typical QRC data. Post-layout simulation uses the schematic testbenches unchanged (Table~\ref{tab:t1-post}, Figure~\ref{fig:t1-buf-post}).
+PVS DRC reports no violations for the unit inverter, 4$\times$ stage and buffer, and PVS LVS matches each layout to its schematic (see Appendix~\ref{app:evidence} for the 4$\times$ stage verification summary and buffer supply-current waveform). Quantus extracted resistance and capacitance with the kit's typical QRC data. Post-layout simulation uses the schematic testbenches unchanged (Table~\ref{tab:t1-post}, Figure~\ref{fig:t1-buf-post}).
 
 \begin{table}[htbp]
 \centering
@@ -243,7 +244,7 @@ The window is narrow: the five-inverter chain falls below it and the seven-inver
 The pulse reaches the latch 14.3\,ps after the clock edge. Adding the latch and output delays gives $t_{cq}=92.3$\,ps for a rising $Q$ (two latch stages) and 79.6\,ps for a falling $Q$, with 10\,fF on $Q$. Data reaches the last gating NAND2 through 10.8\,ps of logic, 3.5\,ps before the pulse, so the setup time is $-3.5$\,ps. The input must remain stable until the pulse ends, giving a hold time of 3.5\,ps plus the pulse width.
 
 \subsection{Schematic simulation}
-NAND2, PTD and JKFF each have a schematic and symbol built only from the NAND2 and inverter cells (Figure~\ref{fig:t2-jkff}; individual NAND2 and PTD schematics and symbols are archived in Appendix~\ref{app:evidence}). The flip-flop contains its own PTD. All tests use tt, 1.1\,V, 25\,$^\circ$C, the Task~1 clock (100\,MHz, 20\,ps edges) and 10\,fF on each output.
+The NAND2 gate, pulse detector and JK flip-flop each have a schematic and symbol built only from the NAND2 and inverter cells (Figure~\ref{fig:t2-jkff}; individual NAND2 and PTD schematics and symbols are archived in Appendix~\ref{app:evidence}). The flip-flop contains its own PTD. All tests use tt, 1.1\,V, 25\,$^\circ$C, the Task~1 clock (100\,MHz, 20\,ps edges) and 10\,fF on each output.
 
 \begin{figure}[htbp]
 \centering
@@ -397,7 +398,7 @@ The critical path starts at $Q_0$, which drives four gate inputs and the 10\,fF 
 Hold must be checked separately. For example, the extracted $Q_0$ feedback changes about 290\,ps or more after the clock on average, versus a stand-alone hold requirement up to 99.9\,ps. This nominal comparison does not bound the earliest data arrival across corners.
 
 \subsection{Schematic simulation}
-The counter schematic instantiates the JKFF symbol four times with a shared clock and builds the next-state logic from three NAND2 and three inverter symbols (Figure~\ref{fig:t3-sch}). Each output $Q_3$--$Q_0$ carries 10\,fF. Check and Save reports no errors; the six warnings are the unused $\overline{Q}$ outputs of the first three flip-flops.
+The counter schematic instantiates the JK flip-flop symbol four times with a shared clock and builds the next-state logic from three NAND2 and three inverter symbols (Figure~\ref{fig:t3-sch}). Each output $Q_3$--$Q_0$ carries 10\,fF. Check and Save reports no errors; the six warnings are the unused $\overline{Q}$ outputs of the first three flip-flops.
 
 \begin{figure}[htbp]
 \centering
@@ -517,7 +518,7 @@ Energy per count (fJ) & 163.6 & 159.6 & $-2.4$\% \\
 Two decades; recovery from 1010--1111 & pass; $\le2$ clocks & pass; $\le2$ clocks & -- \\
 \bottomrule
 \end{tabular}
-\par\small Wire lengths are top-level Metal2/Metal3 spans. Skew is the spread of the four flip-flops' mean CLK arrival. Full data are archived in \texttt{data/task3/bcd\_4row\_compare.csv}.
+\par\smallskip\small Wire lengths are top-level Metal2/Metal3 spans. Skew is the spread of the four flip-flops' mean clock arrival.
 \end{table}
 
 \emph{Four-row results and trade-offs.} Table~\ref{tab:t3-4row} and Figure~\ref{fig:t3-4row-post} compare the two layouts side by side on the identical bench. The four-row layout passes 22-edge counting at 100\,MHz and $\le 2$-clock recovery from all six unused states, while delivering four measurable improvements:
@@ -555,7 +556,7 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
 BCD counter, 4-row bit-slice & 261 & 131 & 206 & 404 & 8.41 $\to$ 15.96 \\
 \bottomrule
 \end{tabular}
-\par\small INV is the stand-alone layout; the hierarchy uses INV\_STD ($2.56\,\mu$m$^2$), the reference for the buffer area ratio.
+\par\smallskip\small INV is the stand-alone layout; the hierarchy uses the compact inverter ($2.56\,\mu$m$^2$), the reference for the buffer area ratio.
 \end{table}
 
 \begin{figure}[htbp]
@@ -614,7 +615,7 @@ longest avoids a second toggle at every latch.
 \noindent The top rail is VDD, the bottom rail is ground. PMOS devices occupy the upper half and NMOS devices the lower half. Each cell is 3.20\,$\mu$m high. Dimensions below are widths in micrometres. The views use independent magnifications.
 \begin{center}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
-\textbf{INV} & \textbf{INVX4} & \textbf{Buffer} \\
+\textbf{Unit inverter} & \textbf{4$\times$ inverter} & \textbf{Buffer} \\
 \includegraphics[trim=295 0 295 0,clip,height=4.6cm]{figures/task1/inv_std_layout.png} &
 \includegraphics[trim=285 0 285 0,clip,height=4.6cm]{figures/task1/invx4_layout.png} &
 \includegraphics[trim=235 0 235 0,clip,height=4.6cm]{figures/task1/buf_layout.png} \\
@@ -648,7 +649,7 @@ Counter schematic for comparison with the physical hierarchy.
 \noindent\includegraphics[width=\linewidth]{figures/task3/bcd_4row_layout.png}
 \par\medskip\noindent\textbf{Routing channel, rows 0 and 1}\hfill $x=10.8$--$20.7\,\mu$m, enlarged\par\smallskip
 \noindent\includegraphics[width=.8\linewidth]{figures/task3/bcd_4row_channel.png}
-\paragraph{Reading the floorplan.} From bottom to top, the rows hold FF0 to FF3 in R0, MX, R0 and MX orientation, so the rails alternate GND, VDD, GND, VDD, GND. Inner rails are 0.8\,$\mu$m double rails. Row~$r$ ($r=1$--3) ends with the NAND2 and INV\_STD that form $J_r$. The five vertical Metal2 lines between $x=16.6$ and $17.4\,\mu$m carry $Q_0$, $\overline{Q_3}$, $Q_1$, $J_2$ and $Q_2$ between rows. Short Metal3 stubs on free local tracks connect them to the pins. The CLK spine at $x=3.3\,\mu$m runs through the four aligned pulse-detector inputs on the far left, away from all of these nets. Two Metal2 straps at the right edge tie the separate VDD and GND rails together.
+\paragraph{Reading the floorplan.} From bottom to top, the rows hold flip-flops 0 to 3 in alternating upright and mirrored orientations, so the rails alternate GND, VDD, GND, VDD, GND. Inner rails are 0.8\,$\mu$m double rails. Row~$r$ ($r=1$--3) ends with the NAND2 and compact inverter that form $J_r$. The five vertical Metal2 lines between $x=16.6$ and $17.4\,\mu$m carry $Q_0$, $\overline{Q_3}$, $Q_1$, $J_2$ and $Q_2$ between rows. Short Metal3 stubs on free local tracks connect them to the pins. The clock spine at $x=3.3\,\mu$m runs through the four aligned pulse-detector inputs on the far left, away from all of these nets. Two Metal2 straps at the right edge tie the separate VDD and GND rails together.
 \clearpage
 \section{Additional schematics, checks and waveforms}
 \label{app:evidence}
@@ -659,13 +660,13 @@ The figures below complete the evidence for each task. All are exported from Vir
 \includegraphics[width=0.3\linewidth]{figures/task1/inv_symbol.png}\hfill
 \includegraphics[width=0.3\linewidth]{figures/task1/buf_symbol.png}\hfill
 \includegraphics[width=0.3\linewidth]{figures/task1/invx4_schematic.png}
-\caption{Inverter symbol, buffer symbol and INVX4 schematic (two-finger devices).}
+\caption{Inverter symbol, buffer symbol and two-finger 4$\times$ inverter schematic.}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\linewidth]{figures/task1/invx4_drc_lvs_pass.png}
-\caption{INVX4 DRC and LVS summary.}
+\caption{4$\times$ output inverter DRC and LVS summary.}
 \end{figure}
 
 \begin{figure}[htbp]
