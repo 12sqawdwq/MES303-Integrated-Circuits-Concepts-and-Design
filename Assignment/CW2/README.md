@@ -67,6 +67,14 @@ Read the outputs from Q3 down to Q0. At count 9 the bits are `1001`; the next ed
 
 PVS checked the layout rules (DRC) and matched connectivity against the schematic (LVS). Quantus extracted the parasitic network for Spectre. The clock reaches all four flip-flops within 0.26 ps, far less than the 150 ps increase in Q0 delay. The added load on internal and feedback paths matters more than clock skew here.
 
+### 4-row bit-slice layout
+
+A second top-level cell, `BCD_4ROW`, keeps the original row as the baseline. It reuses the same JKFF, NAND2 and inverter layouts, stacks the four flip-flops in mirrored rows and places each next-state pair beside the flip-flop it drives. The four clock pins line up under one Metal2 spine. The rails abut rather than overlap because each leaf's Metal2 pin column reaches y = 3.0 µm, so the block is 20.4 × 12.8 µm (1.59:1) instead of 71.6 × 3.2 µm. It is clean in DRC, matches the unchanged `BCD` schematic in LVS and extracts cleanly in Quantus.
+
+On the same bench, the Q0 clock spike falls from 147 to 1.3 mV, because no Q0–CLK coupling is extracted. The minimum period falls from 445 to 404 ps, and power at 100 MHz falls from 16.35 to 15.96 µW. The area grows by 14%. The full comparison is in [bcd_4row_compare.csv](data/task3/bcd_4row_compare.csv), and the 5 ps trace with supply current is [tran_bcd_4row_post.csv](data/task3/tran_bcd_4row_post.csv).
+
+![4-row bit-slice counter layout](figures/task3/bcd_4row_layout.png)
+
 [Counter schematic](figures/task3/bcd_schematic.png) · [Raw traces](data/task3/) · [Theory versus simulation](data/summary_delay.csv)
 
 ## Calculations and plots

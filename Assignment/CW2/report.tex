@@ -39,7 +39,7 @@
 {\large Semester 1, 2026/27\par}
 \vfill
 \begin{minipage}{0.85\linewidth}
-\textbf{Abstract.} A symmetric CMOS inverter and buffer, a NAND2 gate, a pulse transition detector, a pulse-triggered JK flip-flop and a synchronous BCD counter were designed in the 45\,nm GPDK045 process. Each block was sized by hand, simulated at schematic level, laid out, verified with DRC and LVS, extracted and re-simulated. All blocks remain functionally correct after extraction. Parasitics add 6\% to the delay of a single gate but 116\% to the counter's minimum period, because long single-row wiring dominates larger blocks.
+\textbf{Abstract.} A symmetric CMOS inverter and buffer, a NAND2 gate, a pulse transition detector, a pulse-triggered JK flip-flop and a synchronous BCD counter were designed in the 45\,nm GPDK045 process. Each block was sized by hand, simulated at schematic level, laid out, verified with DRC and LVS, extracted and re-simulated. All blocks remain functionally correct after extraction. Parasitics add 6\% to the delay of a single gate but 116\% to the counter's minimum period, because long single-row wiring dominates larger blocks. Rebuilding the counter as four mirrored bit-slice rows removes the clock coupling onto $Q_0$ and shortens the extracted period from 445 to 404\,ps.
 \end{minipage}
 \vspace{2cm}
 \end{titlepage}
@@ -418,7 +418,7 @@ Starting from 0000, 22 clock edges at 100\,MHz produce 0, 1, \dots, 9, 0, 1, \do
 Over the ten clocks from one settled 0000 to the next, the counter supply delivers 8.41\,$\mu$W at 100\,MHz, or 84.1\,fJ per count. The shortest working clock period, found by bisection to 5\,ps with 50\% duty cycle and 20\,ps edges, is 206\,ps (4.85\,GHz). The pass criterion is a correct state sampled 10\,ps before every clock edge over two full decades. Spot checks at seven longer periods from 210\,ps to 1.03\,ns also pass. The hand estimate of 131\,ps (7.6\,GHz) is 36\% too short, consistent with the 50\% longer clock-to-$Q$ delay measured on the flip-flop alone.
 
 \subsection{Layout, verification and post-layout simulation}
-The counter places the four flip-flops and the next-state logic in one 3.2\,$\mu$m row, 71.6\,$\mu$m long (229.1\,$\mu$m$^2$), with eleven shared nets on Metal3 tracks above the cells (Figure~\ref{fig:t3-layout}; enlarged left and right halves appear in Appendix~\ref{app:atlas}). PVS DRC reports no results, LVS matches, and Quantus extracts the layout without errors.
+The counter was laid out twice. The baseline places the four flip-flops and the next-state logic in one 3.2\,$\mu$m row, 71.6\,$\mu$m long (229.1\,$\mu$m$^2$), with eleven shared nets on Metal3 tracks above the cells (Figure~\ref{fig:t3-layout}; enlarged left and right halves appear in Appendix~\ref{app:atlas}). PVS DRC reports no results, LVS matches, and Quantus extracts the layout without errors.
 
 \begin{figure}[htbp]
 \centering
@@ -463,7 +463,7 @@ The extracted counter still counts two full decades correctly and recovers from 
 
 The clock reaches the four flip-flops within 0.26\,ps of each other. The clock input is driven by an ideal source, so this skew reflects only wire resistance and capacitance; a real clock buffer would add delay but the short, shared net would keep the spread small.
 
-Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.03\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Routing $Q_0$ on a different track or shielding the clock net would target this coupling. Replacing the mutual terms by shunts reduces the first spike to 3\,mV (Appendix~\ref{app:checks}).
+Extraction also reveals coupling that the schematic cannot show. In the extracted netlist, 3.87\,fF of the 12.03\,fF on $Q_0$ couples to the clock, so the two nets share a long stretch of routing. At each rising clock edge a low $Q_0$ is pulled up to 0.147\,V, and the output swings from $-0.146$ to 1.244\,V overall. The other outputs stay within 13\,mV of the rails, with only 0.02\,fF to the clock. The spikes stay far below the 0.54\,V switching threshold, so every functional test passes, but they would reduce noise margin in a larger design. Replacing the mutual terms by shunts reduces the first spike to 3\,mV (Appendix~\ref{app:checks}), which confirms that the spike comes from the mutual capacitance. The 4-row layout below removes that capacitance.
 
 \begin{figure}[htbp]
 \centering
@@ -472,6 +472,58 @@ Extraction also reveals coupling that the schematic cannot show. In the extracte
 At 201\,ps (left) and 440\,ps (right), late $J_3$ causes $X$ to fall back
 and $Q_3$ misses the carry. See Appendix~\ref{app:checks}.}
 \label{fig:carry}
+\end{figure}
+
+\paragraph{4-row bit-slice layout.} The single row is 22.4 times wider than it is tall, and its clock and $Q_0$ nets run side by side for most of that length. A second top-level cell, \texttt{BCD\_4ROW}, reuses the JKFF, NAND2 and INV\_STD layouts unchanged and stacks the four flip-flops in four rows (Figure~\ref{fig:t3-4row}). Rows~1 and~3 are mirrored about the horizontal axis, so neighbouring rows share a supply rail and an N-well. The next-state pair for $J_r$ sits at the right-hand end of row~$r$, beside the flip-flop it drives. A five-track Metal2 channel between the two carries the five nets that change row ($Q_0$, $Q_1$, $Q_2$, $\overline{Q_3}$ and $J_2$). The four CLK pins line up at $x=3.3\,\mu$m, so a single vertical Metal2 spine joins them, and only 1.2\,$\mu$m of that spine is new wire.
+
+The rails abut rather than overlap. Every leaf cell's Metal2 pin column runs from $y=0.2$ to $3.0\,\mu$m, so a 0.4\,$\mu$m overlap would join each JKFF pin to its mirror image in the next row. The block is therefore 12.8\,$\mu$m tall instead of the 11.6\,$\mu$m first planned, with 0.8\,$\mu$m double rails. The double rails required two DRC fixes. An implant strip along each double rail merges the facing tap implants, which were 0.11\,$\mu$m apart against a 0.12\,$\mu$m minimum (NIMP/PIMP.SP.1). Each Via1 that lands on the wide rail is also doubled (VIA1.X.1). PVS then reports no DRC results, LVS matches the unchanged \texttt{BCD} schematic, and Quantus extracts the cell without errors.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/task3/bcd_4row_layout.png}\hfill
+\includegraphics[width=0.36\linewidth]{figures/task3/bcd_4row_drc_lvs_pass.png}
+\caption{4-row bit-slice counter \texttt{BCD\_4ROW} in Virtuoso (left, $20.4\times12.8\,\mu$m, FF0 in the bottom row) and its PVS DRC and LVS summary (right).}
+\label{fig:t3-4row}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Single-row baseline and 4-row bit-slice counter after extraction, on the same bench (tt, 1.1\,V, 25\,$^\circ$C, 10\,fF per output).}
+\label{tab:t3-4row}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Single row & 4-row & Change \\
+\midrule
+Footprint ($\mu$m) & $71.6\times3.2$ & $20.4\times12.8$ & -- \\
+Aspect ratio; area ($\mu$m$^2$) & 22.4:1; 229.1 & 1.59:1; 261.1 & $+14$\% area \\
+PVS DRC results; LVS & 0; match & 0; match & -- \\
+New CLK wire ($\mu$m) & 55.2 & 1.2 & $-98$\% \\
+Top-level signal wire ($\mu$m) & 183.4 & 116.0 & $-37$\% \\
+CLK; $Q_0$ total capacitance (fF) & 14.07; 12.03 & 7.84; 6.34 & $-44$\%; $-47$\% \\
+$Q_0$--CLK coupling (fF) & 3.87 & none extracted & -- \\
+$Q_0$ spike at clock edge (mV) & 147 & 1.3 & $-99$\% \\
+Clock skew between flip-flops (ps) & 0.26 & 0.03 & -- \\
+$Q_0$ clock-to-$Q$, rise / fall (ps) & 299 / 290 & 276 / 254 & $-23$ / $-36$ \\
+$Q_3$ clock-to-$Q$, rise / fall (ps) & 249 / 226 & 253 / 227 & $+4$ / $+1$ \\
+Minimum period (ps); $f_{max}$ (GHz) & 445; 2.25 & 404; 2.47 & $-9.2$\%; $+10$\% \\
+Average power at 100\,MHz ($\mu$W) & 16.35 & 15.96 & $-2.4$\% \\
+Energy per count (fJ) & 163.6 & 159.6 & $-2.4$\% \\
+Two decades; recovery from 1010--1111 & pass; $\le2$ clocks & pass; $\le2$ clocks & -- \\
+\bottomrule
+\end{tabular}
+\par\small Wire lengths are top-level Metal2/Metal3 spans. Skew is the spread of the four flip-flops' mean CLK arrival. The data are in \texttt{data/task3/bcd\_4row\_compare.csv}.
+\end{table}
+
+The extracted 4-row counter runs on the same testbench as the baseline, with only the netlist changed (Table~\ref{tab:t3-4row}). It counts two full decades at 100\,MHz and leaves each unused state within two clocks along the predicted paths (Figure~\ref{fig:t3-4row-post}). Quantus extracts no coupling capacitance between $Q_0$ and the clock, and the clock-edge spike on a low $Q_0$ falls from 147 to 1.3\,mV. With half the capacitance, $Q_0$ switches 23--36\,ps earlier. $Q_0$ starts the critical path (Section~\ref{sec:logic}), so the bisection minimum period falls from 445 to 404\,ps. At 404\,ps the counter also completes 22 edges, two full decades, and at 399\,ps it fails. Power falls by 2.4\%, mainly because the clock and $Q_0$ nets each carry about half their former capacitance.
+
+The new layout costs 14\% more area. Row~0 has no logic at its right-hand end, and the riser channel and power straps add width. $J_1$ to $J_3$ now cross their own flip-flop row (19.0--21.7\,$\mu$m each), because the JKFF's $J$ pin sits at its left edge. $Q_1$ rises 6.5\,ps later, because it now changes row and its capacitance grows from 1.26 to 2.24\,fF. Appendix~\ref{app:atlas} shows the routing channel enlarged.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/task3/bcd_4row_post_two_decades.png}\hfill
+\includegraphics[width=0.49\linewidth]{figures/task3/bcd_4row_q0_spike.png}
+\caption{Extracted 4-row counter at 100\,MHz over two decades (left) and $Q_0$ at the 11th rising clock edge for both layouts (right, Virtuoso ViVA). The 147\,mV clock spike of the single row is gone.}
+\label{fig:t3-4row-post}
 \end{figure}
 \section{Conclusion}
 Every block, from the inverter to the BCD counter, is functionally correct after extraction, passes DRC and LVS, and matches its hand-derived logic. The numbers that matter for design are how far each level of the hierarchy moves from theory to schematic to layout, and what each gain in speed costs.
@@ -490,6 +542,7 @@ NAND2, worst $t_{pd}$ & 3.84 & 47.6 & 55.2 & 59.2 & 1.39 $\to$ 1.44 \\
 BUF (1$\times$--4$\times$), $t_{pd}$ & 5.76 & 24.7 & 38.8 & 48.7 & 1.77 $\to$ 2.02 \\
 JKFF, $t_{cq}$ ($Q$ rising) & 52.5 & 92.3 & 138 & 241 & 3.57 $\to$ 5.87 \\
 BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
+BCD counter, 4-row bit-slice & 261 & 131 & 206 & 404 & 8.41 $\to$ 15.96 \\
 \bottomrule
 \end{tabular}
 \par\small INV is the stand-alone layout; the hierarchy uses INV\_STD ($2.56\,\mu$m$^2$), the reference for the buffer area ratio.
@@ -498,11 +551,11 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{data/summary_delay.comparison.pdf}
-\caption{Theory, schematic and post-layout delay for each block in Table~\ref{tab:summary}.}
+\caption{Theory, schematic and post-layout delay for each block in Table~\ref{tab:summary} (single-row counter).}
 \label{fig:summary}
 \end{figure}
 
-\paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio is 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the counter period (Figure~\ref{fig:summary}). Power follows the same order: $+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%. The single cells have only local Metal1 wiring, so extraction adds a few percent. The flip-flop (16.4\,$\mu$m) and counter (71.6\,$\mu$m) each lay out as one long row, so feedback, pulse and output nets cross most of the cell, and the flip-flop's pulse generator doubles its pulse width because every chain inverter drives extra wire. The counter compounds this with long Metal3 nets to the next-state logic and introduces clock coupling onto $Q_0$. Packing the flip-flop into two rows, placing the next-state logic beside the flip-flops it feeds, shielding the clock and buffering long nets would recover much of this loss.
+\paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio is 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the counter period (Figure~\ref{fig:summary}). Power follows the same order: $+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%. The single cells have only local Metal1 wiring, so extraction adds a few percent. The flip-flop (16.4\,$\mu$m) and counter (71.6\,$\mu$m) each lay out as one long row, so feedback, pulse and output nets cross most of the cell, and the flip-flop's pulse generator doubles its pulse width because every chain inverter drives extra wire. The counter compounds this with long Metal3 nets to the next-state logic and introduces clock coupling onto $Q_0$. The 4-row bit-slice layout tests this directly. It keeps every cell unchanged, stacks the flip-flops in mirrored rows and places each next-state pair beside the flip-flop it drives. The period ratio falls from 2.16 to 1.96, the $Q_0$ clock spike falls from 147 to 1.3\,mV and power falls by 2.4\%, for 14\% more area. Floorplanning alone therefore recovers 41 of the 239\,ps lost to layout. Much of the remainder comes from inside the flip-flop, whose stand-alone clock-to-$Q$ grows from 138 to 241\,ps after extraction. Packing it into two rows and buffering its long internal nets would be the next steps.
 
 \paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the INV and BUF switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 13\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
 
@@ -572,6 +625,13 @@ longest avoids a second toggle at every latch.
 \includegraphics[width=.94\linewidth]{figures/task3/bcd_schematic.png}\\
 Counter schematic for comparison with the physical hierarchy.
 \end{center}
+\clearpage
+\subsection{GPDK045 counter: 4-row bit-slice}
+\noindent\textbf{Full block}\hfill $20.40\times12.80$\,$\mu$m $\mid$ 261.12\,$\mu$m$^2$ $\mid$ aspect 1.59:1\par\smallskip
+\noindent\includegraphics[width=\linewidth]{figures/task3/bcd_4row_layout.png}
+\par\medskip\noindent\textbf{Routing channel, rows 0 and 1}\hfill $x=10.8$--$20.7\,\mu$m, enlarged\par\smallskip
+\noindent\includegraphics[width=.8\linewidth]{figures/task3/bcd_4row_channel.png}
+\paragraph{Reading the floorplan.} From bottom to top, the rows hold FF0 to FF3 in R0, MX, R0 and MX orientation, so the rails alternate GND, VDD, GND, VDD, GND. Inner rails are 0.8\,$\mu$m double rails. Row~$r$ ($r=1$--3) ends with the NAND2 and INV\_STD that form $J_r$. The five vertical Metal2 lines between $x=16.6$ and $17.4\,\mu$m carry $Q_0$, $\overline{Q_3}$, $Q_1$, $J_2$ and $Q_2$ between rows. Short Metal3 stubs on free local tracks connect them to the pins. The CLK spine at $x=3.3\,\mu$m runs through the four aligned pulse-detector inputs on the far left, away from all of these nets. Two Metal2 straps at the right edge tie the separate VDD and GND rails together.
 \clearpage
 \section{Additional schematics, checks and waveforms}
 \label{app:evidence}
@@ -689,7 +749,7 @@ The hand calculations can be reproduced with three Python scripts:
 \item \texttt{task2\_theory.py}: NAND2, pulse detector and flip-flop timing;
 \item \texttt{task3\_bcd.py}: counter equations, all 16 state transitions and the critical path.
 \end{itemize}
-The CSV archive contains selected resampled traces, not every raw waveform. The native measurements and power breakdown are in \texttt{data/native.csv} and \texttt{data/power\_breakdown.csv}.
+The CSV archive contains selected resampled traces, not every raw waveform. The native measurements and power breakdown are in \texttt{data/native.csv} and \texttt{data/power\_breakdown.csv}. The 4-row counter is generated by \texttt{lay28.py} and simulated by \texttt{sim28.py}, both run beside the archived Virtuoso layout and Spectre helpers. Its fine-step trace (5\,ps, including the DUT supply current \texttt{ivdd\_A}, positive into the counter) is \texttt{data/task3/tran\_bcd\_4row\_post.csv}, and the baseline comparison is \texttt{data/task3/bcd\_4row\_compare.csv}.
 
 \IfFileExists{gf45spclo/gf45spclo.tex}{%
   \clearpage
