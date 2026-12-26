@@ -1,6 +1,6 @@
 # Assignment 2 · 学习指南与自查清单（GPDK045 标准单元与 BCD 计数器）
 
-来源：[Assignment_2.pdf](Assignment_2.pdf)（1 页）· [Assignment_2_Marking_Criteria.pdf](Assignment_2_Marking_Criteria.pdf)（2 页，Sem 1 2026/27）。
+来源：[Assignment_2.pdf](Assignment_2.pdf)（1 页）· [Assignment_2_Marking_Criteria.pdf](Assignment_2_Marking_Criteria.pdf)（2 页，Sem 1 2026/27）· **工程实现与报告源码**：[CW2/README.md](CW2/README.md) · [CW2/report.tex](CW2/report.tex)。
 
 [返回仓库首页](../README.md) · [CW2 calculations and report](CW2/README.md)
 
