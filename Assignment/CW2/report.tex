@@ -106,7 +106,7 @@ Average supply power ($\mu$W) & 1.25 & 1.28 \\
 
 The mean simulated delay exceeds the prediction by 13\%. The finite ramp changes both drive and overlap current. The measured power excess cannot be assigned to short-circuit current alone.
 
-The buffer drives the same 10\,fF load from an effective input capacitance of one inverter (Appendix~\ref{app:extended}), $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
+The buffer drives the same 10\,fF load from an effective input capacitance of one inverter (Section~\ref{sec:extended}), $C_{in}=0.587$\,fF. The path effort is $F=C_L/C_{in}=17.0$, and $\log_4 F=2.05$ stages minimise delay. A non-inverting buffer needs an even number of stages, so two stages with effort $\sqrt{F}=4.13$ each are optimal. A 1$\times$--4$\times$ taper is used, scaling both widths of the second stage to $W_n=960$\,nm and $W_p=1.80\,\mu$m. With $\tau=\ln 2\,\bar{R}\,C_{in}=2.61$\,ps and parasitic delay $p=0.60$, the buffer delay is $(4+0.60+17.0/4+0.60)\tau=24.7$\,ps, against 46.0\,ps for the single inverter. The faster edge costs power: charging the internal node and the larger output drain raises the switching power from 1.25 to 1.71\,$\mu$W. A 1$\times$--3$\times$ taper would save 7\% of the power for a 4\% longer delay (25.8\,ps).
 
 \subsection{Schematic simulation}
 Each cell has its own schematic and symbol, and the buffer instantiates the unit inverter followed by a 4$\times$ output inverter (two fingers of 480\,nm NMOS and 900\,nm PMOS; Figure~\ref{fig:t1-sch}). The testbenches use the symbols with a 10\,fF output load, the Task~1 transient stimulus and a dedicated supply for the device under test. Drain and source areas follow the model defaults for each width. Figure~\ref{fig:t1-vtc} shows the DC transfer curves and Table~\ref{tab:t1-pre} the extracted figures. $V_{IL}$ and $V_{IH}$ are the points where the gain magnitude is 1.
@@ -196,7 +196,7 @@ Power ($\mu$W) & 1.71 & 1.77 & 2.02 & $+13.7\%$ \\
 \par INV labels give $W_p$ in nm. Changes use unrounded values at fixed size:
 mean propagation delay, individual edges and supply power. Skew is
 $|t_{pHL}-t_{pLH}|$, not a percentage. The 360\,nm sweep point has no
-matched schematic run here. RC slew limits are in Appendix~\ref{app:extended}.
+matched schematic run here. RC slew limits are in Section~\ref{sec:extended}.
 
 \end{table}
 
@@ -288,7 +288,7 @@ Hold time, set / reset (ps) & 25.2 & 38.4 / 40.1 \\
 Supply power, clock at 100\,MHz ($\mu$W) & -- & 3.57 \\
 \bottomrule
 \end{tabular}
-\par\small Predicted window: 25.4--30.1\,ps. At $J=K=1$, $Q$ runs at 50\,MHz. Both loads together require 1.21\,$\mu$W; the dash excludes an unsupported total prediction (Appendix~\ref{app:extended}).
+\par\small Predicted window: 25.4--30.1\,ps. At $J=K=1$, $Q$ runs at 50\,MHz. Both loads together require 1.21\,$\mu$W; the dash excludes an unsupported total prediction (Section~\ref{sec:extended}).
 \end{table}
 
 The measured clock-to-$Q$ delays are about 50\% longer than predicted, mostly because the 47\,ps pulse rises slowly and the step model ignores slopes through six gates. The setup time is more negative than predicted because data needs only to beat the slow pulse edge. The hold time is shorter than the pulse width: once the latch has flipped and holds itself, a late data change no longer matters.
@@ -325,7 +325,7 @@ JKFF hold, set / reset (ps) & 25.2 & 38.4 / 40.1 & 89.4 / 99.9 \\
 JKFF power, toggle / 10-edge ($\mu$W) & -- & 3.57 / 2.55 & 5.87 / 4.28 \\
 \bottomrule
 \end{tabular}
-\par\small The common NAND estimate omits stack-node charge; 1.30\,$\mu$W covers output switching only. Dashes denote unmodelled slew or total power. The 25.4--30.1\,ps window is distinct from the five-stage prediction (Appendix~\ref{app:extended}).
+\par\small The common NAND estimate omits stack-node charge; 1.30\,$\mu$W covers output switching only. Dashes denote unmodelled slew or total power. The 25.4--30.1\,ps window is distinct from the five-stage prediction (Section~\ref{sec:extended}).
 \end{table}
 
 \begin{figure}[htbp]
@@ -457,7 +457,7 @@ Average power at 100\,MHz ($\mu$W) & -- & 8.41 & 16.35 \\
 Energy per count (fJ) & -- & 84.1 & 163.6 \\
 \bottomrule
 \end{tabular}
-\par\small Dashes denote total supply quantities not predicted by load charging alone (1.089\,$\mu$W or 10.89\,fJ/count). See Appendix~\ref{app:extended} for bit slews and internal power.
+\par\small Dashes denote total supply quantities not predicted by load charging alone (1.089\,$\mu$W or 10.89\,fJ/count). See Section~\ref{sec:extended} for bit slews and internal power.
 \end{table}
 
 \begin{figure}[htbp]
@@ -595,6 +595,8 @@ Removing three pulse detectors of 19.2\,$\mu$m$^2$ each frees 57.6\,$\mu$m$^2$ o
  4P_{\rm local}-(P_{\rm shared}+P_{\rm buffer}+P_{\rm wire}),
 \]
 where each local term includes its branch load and shared wire charging is counted once. Whole-counter supply measurements cannot isolate these terms, and a single shared detector must drive four pairs of gating inputs where buffer delay, branch skew and coupling can narrow the capture margin. Local detectors are therefore retained until receiver-side waveforms confirm both capture and race-free bounds at every latch.
+
+\input{extended.tex}
 
 \IfFileExists{gf45spclo/figures/23/bcd.pdf}{%
 \subsection{Cross-process perspective: GPDK045 versus GF 45SPCLO}
@@ -778,7 +780,6 @@ $W_p$ (nm) & $t_{pHL}$ (ps) & $t_{pLH}$ (ps) & Difference (ps) \\
 \end{tabular}
 \end{table}
 
-\input{extended.tex}
 \input{verification.tex}
 \section{Calculation scripts and data}
 \label{app:scripts}

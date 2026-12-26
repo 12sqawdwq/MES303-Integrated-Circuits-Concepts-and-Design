@@ -1,7 +1,6 @@
-\clearpage
-\section{Extended analytical models for parasitic and non-ideal effects}
-\label{app:extended}
-\subsection{Effective capacitance and nonlinear edges}
+\subsection{Extended analytical models for parasitic and non-ideal effects}
+\label{sec:extended}
+\paragraph{Effective capacitance and nonlinear edges.}
 The on-bias gate sum is $0.911(0.240)+0.971(0.450)=0.65559$\,fF.
 It describes two separately biased devices, not the charge drawn during inversion.
 For the schematic inverter, integrate input current over 10--15 and 15--20\,ns,
@@ -16,7 +15,7 @@ edges are about 37--39\% shorter for INV and 28--29\% shorter for BUF.
 In reality $dt=C(V)|dV|/|I(V,V_{in})|$: saturation, changing capacitance
 and input slew invalidate a constant resistance across the swing.
 
-\subsection{NAND stack charge}
+\paragraph{NAND stack charge.}
 For the falling output, let $R_b$ connect the stack node $X$ to ground
 and $R_a$ connect it to $Y$. Integrating the linear discharge equations gives
 \[
@@ -29,23 +28,20 @@ on a rising output the upper device can also couple $X$ to $Y$.
 Without independent $C_X$ and initial voltages the basic model predicts
 one pair of delays, not a pin-specific correction.
 
-\subsection{Internal switching and short-circuit current}
-For a window $T$, $P_L=\sum_i N_{01,i}C_{L,i}V_{DD}^2/T$.
+\paragraph{Internal switching and short-circuit current.}
+For a window $T$, $P_L=\sum_i N_{01,i}C_{L,i}V_{DD}^2/T$ (Figure~\ref{fig:summary}b).
 The supply residual $P_{\rm avg}-P_L$ includes internal charging,
 overlap current, leakage and load-model error. Internal full swings would
 contribute $\sum_j\alpha_j C_jV_{DD}^2 f$; a narrow glitch need not charge
 a node fully. Supply current alone cannot separate this from overlap current.
 
-\begin{center}
-\includegraphics[width=\linewidth]{data/power_breakdown.pdf}
-\end{center}
 The gates use 10--20\,ns. The JK sequence (0--100\,ns) charges each
 output three times, giving 0.726\,$\mu$W. The toggle interval (50--70\,ns)
 charges each once. In 100--200\,ns the counter charges its four loads
 5, 2, 1 and 1 times. Its residual grows from 7.325 to 15.266\,$\mu$W
 at unchanged external activity; this difference is not a direct measure of wire loss.
 
-\subsection{State-dependent leakage}
+\paragraph{State-dependent leakage.}
 Estimate $P_{\rm leak}=V_{DD}\sum_s w_s I_{\rm idle}(s)$ using stable
 states and their occupancy fractions. Series devices change the intermediate
 voltage and hence the off current. For sequential cells retain the stored bit
@@ -69,7 +65,7 @@ For BCD this leaves 7.322 and 15.262\,$\mu$W respectively for estimated
 internal switching and overlap. The extracted power increase cannot
 be explained by leakage.
 
-\subsection{Pulse width and feedback}
+\paragraph{Pulse width and feedback.}
 The five-stage chain predicts 21.7\,ps, below the approximate
 25.4--30.1\,ps window. The corresponding hold estimate is
 $3.5+21.7=25.2$\,ps, not a guarantee of capture. In the extracted circuit
@@ -79,7 +75,7 @@ with different stored bits. State-dependent gate loading can change
 the crossing times; a width range alone cannot identify the cause.
 A successful toggle tests one waveform, not the upper race boundary.
 
-\subsection{Fanout, wire delay and coupling}
+\paragraph{Fanout, wire delay and coupling.}
 The additional NAND input counts on $Q_0$ through $Q_3$ are 4, 1, 1, 0:
 the enable gate uses $\overline{Q_3}$. Add $n C_{\rm NAND}$ to the
 10\,fF output load in the final inverter delay. Native mean 10--90\%
