@@ -1,6 +1,26 @@
 \documentclass[12pt,a4paper]{article}
 \usepackage[margin=2cm,includefoot]{geometry}
 \usepackage{amsmath,booktabs,graphicx}
+\usepackage{tikz}
+% Gray order in both directions; each list contains four row-major rows.
+\newcommand{\excmap}[4]{%
+\begin{tikzpicture}[x=.84cm,y=-.68cm,font=\small]
+\node at (1.55,-1.35) {$#1$};
+\node at (-1.15,-.55) {$Q_3Q_2$};
+\node at (2,-.55) {$Q_1Q_0$};
+\foreach \code [count=\i from 0] in {00,01,11,10}{
+  \node at (\i+.5,.2) {\code};
+  \node at (-.48,\i+1) {\code};
+}
+\draw[gray] (0,.5) rectangle (4,4.5);
+\foreach \i in {1,2,3}{
+  \draw[gray] (\i,.5)--(\i,4.5) (0,\i+.5)--(4,\i+.5);
+}
+\foreach \v [count=\i from 0] in {#2}{
+  \node at ({mod(\i,4)+.5},{int(\i/4)+1}) {$\v$};
+}
+\draw[rounded corners=4pt,blue!65!black,line width=1.2pt] #3 rectangle #4;
+\end{tikzpicture}}
 \usepackage[section]{placeins}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\studentname}{Ziyu Zhao}
@@ -153,19 +173,30 @@ PVS DRC reports no violations for the inverter, INVX4 and buffer, and PVS LVS ma
 \centering
 \caption{Theory, schematic and post-layout results with a 10\,fF load.}
 \label{tab:t1-post}
-\begin{tabular}{lrrr}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Metric & Theory & Schematic & Post-layout \\
+Metric & Theory & Schematic & Extracted & $\Delta$ vs.\ sch. \\
 \midrule
-INV $t_{pHL}$ / $t_{pLH}$ (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 \\
-INV rise / fall time (ps) & 145.3 / 146.5 & 92.2 / 89.9 & 87.0 / 105.6 \\
-INV power ($\mu$W) & 1.25 & 1.28 & 1.32 \\
-BUF $t_{pHL}$ / $t_{pLH}$ (ps) & 24.7 (mean) & 39.5 / 38.1 & 48.1 / 49.4 \\
-BUF rise / fall time (ps) & 40.0 / 40.4 & 28.9 / 28.7 & 32.3 / 34.7 \\
-BUF power ($\mu$W) & 1.71 & 1.77 & 2.02 \\
+INV 450: HL / LH (ps) & 46.2 / 45.9 & 52.1 / 51.7 & 60.6 / 49.6 & $+6.2\%$ \\
+Absolute skew (ps) & 0.3 & 0.39 & 11.05 & -- \\
+Rise / fall (ps) & 145.3 / 146.5 & 92.2 / 89.9 & 87.0 / 105.6 & $-5.6/+17.4\%$ \\
+Power ($\mu$W) & 1.25 & 1.28 & 1.32 & $+3.0\%$ \\
+\midrule
+INV 360: HL / LH (ps) & -- & -- & 60.07 / 59.45 & -- \\
+Absolute skew (ps) & -- & -- & 0.61 & -- \\
+Rise / fall (ps) & -- & -- & 106.9 / 105.0 & -- \\
+\midrule
+BUF: HL / LH (ps) & 24.7 (mean) & 39.5 / 38.1 & 48.1 / 49.4 & $+25.7\%$ \\
+Rise / fall (ps) & 40.0 / 40.4 & 28.9 / 28.7 & 32.3 / 34.7 & $+11.8/+21.2\%$ \\
+Power ($\mu$W) & 1.71 & 1.77 & 2.02 & $+13.7\%$ \\
 \bottomrule
 \end{tabular}
-\par\small The output-stage RC model predicts slew, not the full buffer delay. See Appendix~\ref{app:extended} for its limits.
+\par INV labels give $W_p$ in nm. Changes use unrounded values at fixed size:
+mean propagation delay, individual edges and supply power. Skew is
+$|t_{pHL}-t_{pLH}|$, not a percentage. The 360\,nm sweep point has no
+matched schematic run here. RC slew limits are in Appendix~\ref{app:extended}.
+
 \end{table}
 
 \begin{figure}[htbp]
@@ -177,7 +208,18 @@ BUF power ($\mu$W) & 1.71 & 1.77 & 2.02 \\
 
 Extraction slows the buffer by 26\% ($t_{pd}$ 38.8 to 48.7\,ps) and raises its power by 14\%. Wiring and drawn diffusion add capacitance at every node, including $N1$, where the small first stage drives a fourfold load. The buffer stays symmetric to 1.4\,ps after extraction.
 
-The inverter behaves differently. Its average delay rises only 6\%, but the falling output slows by 8.5\,ps while the rising output speeds up by 2.1\,ps, leaving an 11\,ps imbalance. The rising edge is faster most likely because the drawn PMOS drain area is smaller than the default assumed in the schematic netlist. Sweeping the PMOS width with layout, DRC, LVS and extraction repeated at each step (Appendix~\ref{app:sweep}) shows that $t_{pHL}$ hardly depends on $W_p$ (59.9--60.6\,ps from 340 to 450\,nm), while $t_{pLH}$ falls from 62.5 to 49.6\,ps. The post-layout delays balance between 350 and 360\,nm, and 360\,nm gives a 0.6\,ps difference. The 450\,nm design is kept so that every comparison uses the same transistors. A cell meant to be symmetric after layout should instead be sized from extracted results, here 360\,nm.
+At fixed $W_p=450$\,nm, extraction raises the inverter mean delay by only
+6.2\%, but the two directions diverge: the falling output slows while the
+rising output speeds up. A difference between drawn and default PMOS
+drain area or perimeter could change junction capacitance; the timing data
+alone do not establish that cause.
+
+For symmetry, the best extracted point in Appendix~\ref{app:sweep} is
+360\,nm. The absolute delay difference falls from 11.046 to 0.613\,ps
+(94.5\% reduction), while mean delay increases from 55.10 to 59.76\,ps
+(8.5\%). This is a nominal trade-off, not a corner guarantee.
+Tasks 2 and 3 retain the 450\,nm unit gate so that sizing, fanout estimates
+and the verified hierarchy refer to the same devices.
 
 \section{Task 2: NAND2, pulse detector and JK flip-flop}
 \subsection{Topology and theoretical timing}
@@ -321,10 +363,28 @@ State & Next & $J_3K_3$ & $J_2K_2$ & $J_1K_1$ & $J_0K_0$ \\
 \end{tabular}
 \end{table}
 
-The table lists the inputs that the chosen equations produce, with every free entry filled in. Treating states 1010 to 1111 as don't-cares in the Karnaugh maps gives
+The state table shows the implemented values, not the excitation constraints.
+Figure~\ref{fig:excitation} starts from those constraints: when a bit is
+zero only $J$ is constrained, and when it is one only $K$ is constrained.
+For a shared input we intersect the allowed values; a required bit overrides
+a free choice. The four groups give
 \begin{equation}
 J_0=K_0=1,\quad J_1=Q_0\overline{Q_3},\quad K_1=Q_0,\quad J_2=K_2=Q_1Q_0,\quad J_3=Q_2Q_1Q_0,\quad K_3=Q_0.
 \end{equation}
+\begin{figure}[htbp]
+\centering
+\excmap{J_1=Q_0\overline{Q_3}}{0,1,X,X,0,1,X,X,X_u,X_u,X_u,X_u,0,0,X_u,X_u}{(1.06,.56)}{(2.94,2.44)}
+\hspace{1cm}
+\excmap{K_1=K_3=Q_0}{X,X,1,0,X,X,1,0,X_u,X_u,X_u,X_u,0,1,X_u,X_u}{(1.06,.56)}{(2.94,4.44)}
+\par\medskip
+\excmap{J_2=K_2=Q_1Q_0}{0,0,1,0,0,0,1,0,X_u,X_u,X_u,X_u,0,0,X_u,X_u}{(2.06,.56)}{(2.94,4.44)}
+\hspace{1cm}
+\excmap{J_3=Q_2Q_1Q_0}{0,0,0,0,0,0,1,0,X_u,X_u,X_u,X_u,X,X,X_u,X_u}{(2.06,1.56)}{(2.94,3.44)}
+\caption{Gray-ordered JK excitation maps. Outlines select the product terms.
+$X$ is free for a legal transition; $X_u$ denotes an unused state (1010--1111).
+Recovery is checked separately after the equations are chosen.}
+\label{fig:excitation}
+\end{figure}
 $Q_0$ toggles on every edge. $\overline{Q_3}$ in $J_1$ stops the count from 1001 reaching 1010; at that edge $K_3=Q_0=1$ clears $Q_3$, so 1001 returns to 0000. Every product uses the Task 2 cells: a two-input AND is a NAND2 followed by an inverter, $\overline{Q_3}$ comes from the flip-flop's $\overline{Q}$ output, and $J_3$ reuses the $J_2$ node as $J_3=Q_2\cdot J_2$. The logic needs three NAND2 gates and three inverters.
 
 The six unused states cannot lock up. Each reaches a legal state within two clocks:
@@ -439,7 +499,22 @@ BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
 
 \paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the INV and BUF switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 13\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
 
-\paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$. A shared pulse generator or a master--slave flip-flop would reduce area and power, and a two-row floorplan would recover speed, at the cost of more careful timing on the shared clock pulse.
+\paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$.
+
+\paragraph{Shared pulse generation.}
+Removing three detectors of 19.2\,$\mu$m$^2$ each frees 57.6\,$\mu$m$^2$ of
+cell area, 25.2\% of the 229\,$\mu$m$^2$ baseline before buffering and
+routing. At equal frequency and activity the net power saving would be
+\[
+ 4P_{\rm local}-(P_{\rm shared}+P_{\rm buffer}+P_{\rm wire}).
+\]
+Here each local term includes its branch load. Count shared wire charging
+only once, excluding it from driver terms if listed separately.
+Whole-counter supply measurements cannot isolate these contributions.
+A single source must drive four pairs of gating inputs. Buffer delay,
+branch skew and coupling can alter pulse arrival and width. We retain local
+detectors until the shortest received pulse reliably captures data and the
+longest avoids a second toggle at every latch.
 
 \FloatBarrier
 \begin{thebibliography}{9}
@@ -575,7 +650,7 @@ The figures below complete the evidence for each task. All are exported from Vir
 \clearpage
 \section{Post-layout PMOS width sweep for the inverter}
 \label{app:sweep}
-Each point repeats layout generation, DRC, LVS, extraction and post-layout simulation with $W_n=240$\,nm and a 10\,fF load.
+Each point repeats layout generation, DRC, LVS, extraction and post-layout simulation with $W_n=240$\,nm and a 10\,fF load. Differences use unrounded crossings for the two compared designs (360 and 450\,nm); other rows use archived two-decimal delays.
 
 \begin{table}[htbp]
 \centering
@@ -585,14 +660,14 @@ $W_p$ (nm) & $t_{pHL}$ (ps) & $t_{pLH}$ (ps) & Difference (ps) \\
 \midrule
 340 & 59.95 & 62.54 & $-2.59$ \\
 350 & 60.01 & 61.06 & $-1.05$ \\
-360 & 60.07 & 59.45 & 0.62 \\
+360 & 60.07 & 59.45 & 0.61 \\
 370 & 60.13 & 58.13 & 2.00 \\
 400 & 60.32 & 54.53 & 5.79 \\
 410 & 60.38 & 53.45 & 6.93 \\
 420 & 60.44 & 52.41 & 8.03 \\
 430 & 60.50 & 51.43 & 9.07 \\
 440 & 60.56 & 50.48 & 10.08 \\
-450 & 60.62 & 49.58 & 11.04 \\
+450 & 60.62 & 49.58 & 11.05 \\
 \bottomrule
 \end{tabular}
 \end{table}
