@@ -536,8 +536,9 @@ Two decades; recovery from 1010--1111 & pass; $\le2$ clocks & pass; $\le2$ clock
 \caption{Four-row post-layout outputs at 100\,MHz over two decades (left) and $Q_0$ at the 11th rising clock edge comparing both layouts (right, Virtuoso ViVA). The 147\,mV clock spike of the single-row baseline is eliminated.}
 \label{fig:t3-4row-post}
 \end{figure}
-\section{Conclusion}
-Every block, from the inverter to the BCD counter, is functionally correct after extraction, passes DRC and LVS, and matches its hand-derived logic. The numbers that matter for design are how far each level of the hierarchy moves from theory to schematic to layout, and what each gain in speed costs.
+\section{Discussion}
+\subsection{Sources of schematic-to-post-layout divergence}
+Table~\ref{tab:summary} and Figures~\ref{fig:summary}--\ref{fig:disc-verify} gather the full hierarchy from a single inverter to the synchronous BCD counter, isolating why post-layout behaviour diverges from both hand calculations and schematic simulation.
 
 \begin{table}[htbp]
 \centering
@@ -552,7 +553,7 @@ INV, $t_{pd}$ & 5.12 & 46.0 & 51.9 & 55.1 & 1.28 $\to$ 1.32 \\
 NAND2, worst $t_{pd}$ & 3.84 & 47.6 & 55.2 & 59.2 & 1.39 $\to$ 1.44 \\
 BUF (1$\times$--4$\times$), $t_{pd}$ & 5.76 & 24.7 & 38.8 & 48.7 & 1.77 $\to$ 2.02 \\
 JKFF, $t_{cq}$ ($Q$ rising) & 52.5 & 92.3 & 138 & 241 & 3.57 $\to$ 5.87 \\
-BCD counter, minimum period & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
+BCD counter, single-row & 229 & 131 & 206 & 445 & 8.41 $\to$ 16.35 \\
 BCD counter, 4-row bit-slice & 261 & 131 & 206 & 404 & 8.41 $\to$ 15.96 \\
 \bottomrule
 \end{tabular}
@@ -573,26 +574,46 @@ BCD counter, 4-row bit-slice & 261 & 131 & 206 & 404 & 8.41 $\to$ 15.96 \\
 \label{fig:nature-waveforms}
 \end{figure}
 
-\paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio is 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the counter period (Figures~\ref{fig:summary} and~\ref{fig:nature-waveforms}). Power follows the same order: $+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%, driven almost entirely by internal and wiring capacitance while external load switching stays fixed (Figure~\ref{fig:summary}b). The single cells have only local Metal1 wiring, so extraction adds a few percent. The flip-flop (16.4\,$\mu$m) and counter (71.6\,$\mu$m) each lay out as one long row, so feedback, pulse and output nets cross most of the cell, and the flip-flop's pulse generator doubles its pulse width because every chain inverter drives extra wire. The counter compounds this with long Metal3 nets to the next-state logic and introduces clock coupling onto $Q_0$. The 4-row bit-slice layout tests this directly. It keeps every cell unchanged, stacks the flip-flops in mirrored rows and places each next-state pair beside the flip-flop it drives. The period ratio falls from 2.16 to 1.96, the $Q_0$ clock spike falls from 147 to 1.3\,mV and power falls by 2.4\%, for 14\% more area. Floorplanning alone therefore recovers 41 of the 239\,ps lost to layout. Much of the remainder comes from inside the flip-flop, whose stand-alone clock-to-$Q$ grows from 138 to 241\,ps after extraction. Packing it into two rows and buffering its long internal nets would be the next steps.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{data/verification/parasitics.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{data/verification/window_plot.pdf}
+\caption{Physical mechanisms behind post-layout divergence (details in Appendix~\ref{app:checks}). (a)~Extracted capacitance breakdown across critical nets, showing how top-level and internal wiring dominate larger blocks. (b)~Ideal-pulse capture window of the JK flip-flop before and after extraction: the first double-toggle (race-around) threshold shifts from 113\,ps (schematic) to 207\,ps (post-layout), keeping both the 47\,ps and 96\,ps pulses safely inside the operating margin.}
+\label{fig:disc-verify}
+\end{figure}
 
-\paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the INV and BUF switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 13\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores slopes and the flip-flop needs a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again, to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
+\paragraph{Parasitics grow with interconnect, not with transistor count.} The post-layout to schematic delay ratio climbs steadily with wiring span: 1.06 for the inverter, 1.07 for NAND2, 1.26 for the buffer, 1.75 for the flip-flop and 2.16 for the single-row counter period (Figures~\ref{fig:summary}a and~\ref{fig:nature-waveforms}). Power follows the same hierarchy ($+3$\%, $+4$\%, $+14$\%, $+64$\% and $+94$\%), driven almost entirely by internal and wiring capacitance while external load switching ($P_{\mathrm{load}}$) stays fixed and static leakage remains below 0.05\% (Figure~\ref{fig:summary}b). Single leaf cells carry only short local Metal1 routing, so extraction adds only a few percent; even there, drawn diffusion geometry differs from schematic defaults, shifting the inverter's balanced PMOS width from 450 to 360\,nm. In the 16.4\,$\mu$m flip-flop, feedback and pulse nets span the cell, doubling the internal pulse width from 47 to 96\,ps; as Figure~\ref{fig:disc-verify}b shows, the race-around upper bound rises in step (113 to 207\,ps), preserving functionality at the cost of doubled hold time. In the 71.6\,$\mu$m single-row counter, long Metal3 buses add both self-capacitance (Figure~\ref{fig:disc-verify}a) and 3.87\,fF of $Q_0$--clock coupling. Re-floorplanning alone into the four-row bit-slice lowers the period ratio from 2.16 to 1.96, cuts the $Q_0$ spike from 147 to 1.3\,mV and trims power by 2.4\% for 14\% more area, recovering 41 of the 239\,ps lost to layout. Most of the remaining penalty resides inside the flip-flop itself (138 to 241\,ps); packing it into two rows and buffering its internal nets would be the next step.
 
-\paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer shows the central trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and the inter-stage wire add capacitance. Drive strength pays off when the load is large relative to the input capacitance ($F=17$ here), and the stage effort of about 4 is close to the optimum. At the system level, the pulse-triggered JK flip-flop trades simplicity for robustness. It uses only NAND2 and inverter cells and removes race-around, but its pulse generator and buffered outputs make it 52.5\,$\mu$m$^2$ and cost 3.6--5.9\,$\mu$W at 100\,MHz. Four of them occupy 210 of the counter's 229\,$\mu$m$^2$.
+\subsection{Model accuracy and design trade-offs}
+\paragraph{Hand analysis is reliable for sizing, less for timing.} Logical effort with Spectre-extracted resistances predicted the equal-delay PMOS width (446\,nm) almost exactly, and the INV and BUF switching-power estimates fell within 4\% of simulation. Timing error grew with depth: 13\% for the inverter, 57\% for the buffer, about 50\% for the flip-flop and 57\% for the counter period, because the step-input model ignores finite input slopes and the flip-flop requires a full-swing pulse. The DC midpoint is a poor proxy for delay symmetry (a 2.5--3.0 width ratio versus 1.86), and extraction moves the symmetric point again to 360\,nm. Sizing should therefore start from hand analysis and finish on extracted results.
+
+\paragraph{Speed, power, area and drive strength.} The 1$\times$--4$\times$ buffer captures the core standard-cell trade-off. Before layout it cuts the delay into 10\,fF by 25\% and the output edge from about 91 to 29\,ps, at 38\% more power and 2.25 times the area of the compact inverter. After layout the delay advantage falls to 12\% while the power penalty rises to 53\%, because the larger second stage and inter-stage wire add capacitance. Drive strength pays off when the load is large relative to input capacitance ($F=17$ here), and a stage effort near 4 is close to optimum. At the system level, the pulse-triggered JK flip-flop trades area and power for simplicity and race-free operation: using only NAND2 and inverter cells, it occupies 52.5\,$\mu$m$^2$ and draws 3.6--5.9\,$\mu$W at 100\,MHz, so four flip-flops account for 210 of the baseline counter's 229\,$\mu$m$^2$.
 
 \paragraph{Shared pulse generation.}
-Removing three detectors of 19.2\,$\mu$m$^2$ each frees 57.6\,$\mu$m$^2$ of
-cell area, 25.2\% of the 229\,$\mu$m$^2$ baseline before buffering and
-routing. At equal frequency and activity the net power saving would be
+Removing three pulse detectors of 19.2\,$\mu$m$^2$ each frees 57.6\,$\mu$m$^2$ of cell area, 25.2\% of the 229\,$\mu$m$^2$ baseline before buffering and routing. At equal frequency and activity the net power saving is
 \[
- 4P_{\rm local}-(P_{\rm shared}+P_{\rm buffer}+P_{\rm wire}).
+ 4P_{\rm local}-(P_{\rm shared}+P_{\rm buffer}+P_{\rm wire}),
 \]
-Here each local term includes its branch load. Count shared wire charging
-only once, excluding it from driver terms if listed separately.
-Whole-counter supply measurements cannot isolate these contributions.
-A single source must drive four pairs of gating inputs. Buffer delay,
-branch skew and coupling can alter pulse arrival and width. We retain local
-detectors until the shortest received pulse reliably captures data and the
-longest avoids a second toggle at every latch.
+where each local term includes its branch load and shared wire charging is counted once. Whole-counter supply measurements cannot isolate these terms, and a single shared detector must drive four pairs of gating inputs where buffer delay, branch skew and coupling can narrow the capture margin. Local detectors are therefore retained until receiver-side waveforms confirm both capture and race-free bounds at every latch.
+
+\IfFileExists{gf45spclo/figures/23/bcd.pdf}{%
+\subsection{Cross-process perspective: GPDK045 versus GF 45SPCLO}
+To test how strongly these pre-to-post-layout trends depend on the process itself, the same standard-cell and single-row BCD counter flow was repeated in the 45\,nm SOI GF~45SPCLO kit (nominal 1.0\,V, 40\,nm logic gate length; full paired study in the final appendix). Figure~\ref{fig:disc-gf} compares the two implementations directly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{gf45spclo/figures/23/bcd.pdf}
+\caption{Paired schematic (open bars) and post-layout (solid bars) comparison of the single-row BCD counter in GPDK045 (1.1\,V, 45\,nm) and GF~45SPCLO (1.0\,V, 40\,nm SOI). Period is the shortest passing sweep point; all other panels use 100\,MHz.}
+\label{fig:disc-gf}
+\end{figure}
+
+Across both kits, interconnect extraction dominates the system-level penalty, but the SOI process suffers a smaller relative degradation: verified frequency drops by 39.6\% in GF~45SPCLO (reaching 4.95\,GHz extracted) versus 53.3\% in GPDK045 (2.26\,GHz single-row; 2.47\,GHz with the four-row bit-slice), while energy overhead is 34.8\% versus 94.4\%. At 100\,MHz, GF~45SPCLO cuts both power--delay and energy--delay products by 42.8\%, at the cost of 27.3\,fJ more energy per count (190.9 versus 163.6\,fJ). Thus, process scaling and SOI junction-capacitance reduction compound the gains of compact floorplanning, whereas at fixed low clock rates bulk GPDK045 remains slightly more energy-efficient.
+}{}
+
+\section{Conclusion}
+All three tasks---from the CMOS inverter and buffer through the NAND2 gate, five-stage pulse detector and JK flip-flop to the synchronous BCD counter---were completed through the full GPDK045 design flow, passing PVS DRC (0 results), PVS LVS (MATCH), Quantus RC extraction and Spectre post-layout verification across two full counting decades and all six unused-state recovery paths.
+
+Three design conclusions stand out. First, schematic-level sizing predicts nominal symmetry well ($W_p=450$\,nm gives 0.4\,ps skew), but extracted junction and wiring parasitics shift the balance point (requiring $W_p=360$\,nm to reduce post-layout inverter skew from 11.05 to 0.61\,ps). Second, post-layout delay and power overhead scale with interconnect span rather than gate count, rising from 6\% delay / 3\% power in a single inverter to 116\% delay / 94\% power in the 71.6\,$\mu$m single-row counter, while static leakage stays below 3.3\,nW ($<0.05$\%). Third, restructuring the counter into a compact $20.4\times 12.8\,\mu$m four-row bit-slice without touching any leaf cell eliminates the 3.87\,fF clock--$Q_0$ coupling, suppresses the clock-edge spike by 99\% (147 to 1.3\,mV), cuts clock skew by 88\% (0.26 to 0.03\,ps) and improves post-layout speed by 10\% (445 to 404\,ps, 2.47\,GHz) at a 14\% area cost.
 
 \FloatBarrier
 \begin{thebibliography}{9}
