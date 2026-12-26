@@ -551,14 +551,14 @@ BCD counter, 4-row bit-slice & 261 & 131 & 206 & 404 & 8.41 $\to$ 15.96 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{data/nature_summary.pdf}
-\caption{System-level summary across the GPDK045 hierarchy: (a)~theory, schematic, single-row post-layout and 4-row bit-slice delay or minimum period; (b)~average supply power at 100\,MHz decomposed into external load switching ($P_{\mathrm{load}}$) and internal/parasitic dissipation (static leakage is $<3.3$\,nW from DC operating-point checks; JKFF* denotes toggling at 100\,MHz clock).}
+\caption{System-level summary across the GPDK045 hierarchy (10\,fF load). (a)~Theory, schematic and single-row post-layout delay (INV, NAND2 worst case, BUF, JKFF rising $t_{\mathrm{cq}}$) or BCD minimum period; post-layout extraction raises the JKFF $t_{\mathrm{cq}}$ from 138 to 241\,ps (+103\,ps, +75\%) and the BCD $T_{\min}$ from 206 to 445\,ps, which the 4-row bit-slice layout recovers to 404\,ps ($-41$\,ps, $-9.2$\%). (b)~Average supply power at 100\,MHz split into external load switching ($P_{\mathrm{load}}=1.21\,\mu$W per gate, 1.09\,$\mu$W for the counter) and internal/parasitic dissipation; the JKFF is toggled by a 100\,MHz clock. The BCD counter rises from 8.41\,$\mu$W (schematic) to 16.35\,$\mu$W (1-row post-layout) and 15.96\,$\mu$W (4-row post-layout). Static leakage from DC operating-point checks is below 3.3\,nW ($<0.05$\% of the total) and is not visible at this scale.}
 \label{fig:summary}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{data/nature_waveforms.pdf}
-\caption{Cross-hierarchy pre-layout versus post-layout transient comparison: (a)~Task~1 buffer rising edge; (b)~Task~2 JK flip-flop rising clock-to-$Q$; (c)~Task~3 BCD counter $Q_0$ rising transition comparing schematic, 1-row baseline and 4-row bit-slice; (d)~zoomed low-$Q_0$ clock-edge coupling showing spike reduction from 147\,mV (native peak) to 1.3\,mV.}
+\caption{Cross-hierarchy schematic versus post-layout transients; time is referenced to the 50\% crossing of the input or CLK, and the dashed grey line marks $V_{DD}/2=0.55$\,V. (a)~Task~1 buffer rising edge: 38.1\,ps (schematic) versus 49.4\,ps (post-layout), +11.3\,ps. (b)~Task~2 JK flip-flop rising clock-to-$Q$: 138\,ps versus 241\,ps, +103\,ps (+75\%). (c)~Task~3 BCD counter $Q_0$ rising transition: 149\,ps (schematic), 299\,ps (1-row post-layout) and 276\,ps (4-row bit-slice post-layout), a 23\,ps improvement from the bit-slice floorplan. (d)~$Q_0$ held low at a CLK rising edge: removing the 3.87\,fF CLK--$Q_0$ coupling capacitance of the 1-row layout (0.00\,fF in the 4-row layout) cuts the coupled spike from 147\,mV to 1.3\,mV ($-99$\%; native simulator peaks, the exported trace is sampled more coarsely).}
 \label{fig:nature-waveforms}
 \end{figure}
 

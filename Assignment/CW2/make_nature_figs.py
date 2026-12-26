@@ -1,4 +1,4 @@
-"""Generate Nature-style multi-panel composite figures for the CW2 report.
+"""Generate restrained journal-style multi-panel composite figures for the CW2 report.
 
 Outputs:
   - data/nature_waveforms.pdf : 2x2 cross-hierarchy pre/post & 4-row waveform comparison
@@ -15,28 +15,38 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 
-# Nature-style typography and colorblind-safe Okabe-Ito palette
+# Restrained journal typography (IEEE JSSC / Nature): serif text, thin lines,
+# muted palette, no in-plot callouts. All numbers live in the LaTeX captions.
 plt.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
-    "font.size": 8.5,
-    "axes.titlesize": 9.0,
-    "axes.labelsize": 8.5,
-    "xtick.labelsize": 7.8,
-    "ytick.labelsize": 7.8,
-    "legend.fontsize": 7.4,
-    "axes.linewidth": 0.8,
-    "lines.linewidth": 1.35,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 8.0,
+    "axes.labelsize": 8.0,
+    "xtick.labelsize": 7.5,
+    "ytick.labelsize": 7.5,
+    "legend.fontsize": 7.2,
+    "axes.linewidth": 0.6,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 2.8,
+    "ytick.major.size": 2.8,
+    "xtick.direction": "out",
+    "ytick.direction": "out",
+    "lines.linewidth": 1.0,
+    "legend.handlelength": 1.8,
+    "legend.borderaxespad": 0.3,
+    "legend.labelspacing": 0.3,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
 
-C_BLK = "#222222"
-C_BLU = "#0072B2"   # Schematic / External load
-C_VER = "#D55E00"   # Post-layout 1-row / Internal
-C_GRN = "#009E73"   # Post-layout 4-row Bit-Slice
-C_SKY = "#56B4E9"   # Theory
-C_GRY = "#888888"
+C_BLK = "#333333"   # stimulus / reference
+C_BLU = "#3A5F8F"   # schematic / external load
+C_RED = "#B5523B"   # single-row post-layout
+C_GRN = "#4C8C6B"   # 4-row bit-slice post-layout
+C_LBL = "#A9BCD3"   # theory / schematic internal
+C_REF = "#B0B0B0"   # quiet reference lines
 
 
 def load_csv_cols(path):
@@ -49,14 +59,16 @@ def load_csv_cols(path):
     return {k: np.array(v) for k, v in cols.items()}
 
 
-def style_ax(ax, panel_label, title):
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(True, linestyle=":", linewidth=0.5, alpha=0.5, color="#AAAAAA")
-    ax.set_axisbelow(True)
-    ax.text(-0.14, 1.07, panel_label, transform=ax.transAxes,
-            fontsize=11, fontweight="bold", va="top", ha="left")
-    ax.set_title(title, loc="left", pad=6, fontweight="bold")
+def style_ax(ax, panel_label):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(length=2.8, width=0.6, pad=2)
+    ax.text(-0.13, 1.04, panel_label, transform=ax.transAxes,
+            fontsize=9.5, fontweight="bold", va="bottom", ha="left")
+
+
+def ref_line(ax, y=0.55):
+    ax.axhline(y, color=C_REF, lw=0.5, ls=(0, (4, 3)), zorder=0)
 
 
 def find_rising_edge(t, v, t_min, thresh=0.55):
@@ -66,196 +78,171 @@ def find_rising_edge(t, v, t_min, thresh=0.55):
     return t[i] + (thresh - v[i]) / (v[i + 1] - v[i]) * (t[i + 1] - t[i])
 
 
-def make_waveforms():
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 5.1), dpi=300)
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.93, bottom=0.10, wspace=0.28, hspace=0.38)
+def window(t, lo, hi):
+    return (t >= lo) & (t <= hi)
 
-    # --- Panel a: Task 1 Buffer Rising Edge ---
+
+def make_waveforms():
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 4.8), dpi=300)
+    fig.subplots_adjust(left=0.08, right=0.985, top=0.95, bottom=0.10,
+                        wspace=0.26, hspace=0.42)
+    leg = dict(frameon=False, loc="lower right")
+
+    # (a) Task 1 buffer rising edge
     ax = axes[0, 0]
     b_pre = load_csv_cols(DATA / "task1/tran_buf_pre.csv")
     b_post = load_csv_cols(DATA / "task1/tran_buf_post.csv")
     t0 = find_rising_edge(b_pre["time_s"], b_pre["va_V"], 9.0e-9)
     tp_pre = (b_pre["time_s"] - t0) * 1e12
     tp_post = (b_post["time_s"] - t0) * 1e12
-    m1 = (tp_pre >= -20) & (tp_pre <= 115)
-    m2 = (tp_post >= -20) & (tp_post <= 115)
-    ax.plot(tp_pre[m1], b_pre["va_V"][m1], "--", color=C_BLK, lw=1.1, label="Input A")
-    ax.plot(tp_pre[m1], b_pre["vy_V"][m1], color=C_BLU, label="Schematic (38.1 ps)")
-    ax.plot(tp_post[m2], b_post["vy_V"][m2], color=C_VER, label="Post-layout (49.4 ps)")
-    ax.axhline(0.55, color=C_GRY, lw=0.6, ls="-.")
-    ax.annotate("+11.3 ps", xy=(49.4, 0.55), xytext=(62, 0.34),
-                fontsize=7.3, color=C_VER, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=C_VER, lw=0.8))
+    m1, m2 = window(tp_pre, -20, 115), window(tp_post, -20, 115)
+    ref_line(ax)
+    ax.plot(tp_pre[m1], b_pre["va_V"][m1], color=C_BLK, lw=0.8, ls="--", label="Input A")
+    ax.plot(tp_pre[m1], b_pre["vy_V"][m1], color=C_BLU, label="Schematic")
+    ax.plot(tp_post[m2], b_post["vy_V"][m2], color=C_RED, label="Post-layout")
     ax.set_xlim(-20, 115)
-    ax.set_ylim(-0.08, 1.20)
-    ax.set_xlabel("Time from 50% input crossing (ps)")
+    ax.set_ylim(-0.05, 1.18)
+    ax.set_xlabel("Time from input 50% crossing (ps)")
     ax.set_ylabel("Voltage (V)")
-    ax.legend(frameon=False, loc="lower right")
-    style_ax(ax, "a", "Task 1: Buffer rising transition")
+    ax.legend(**leg)
+    style_ax(ax, "(a)")
 
-    # --- Panel b: Task 2 JKFF Clock-to-Q Rising Edge ---
+    # (b) Task 2 JKFF clock-to-Q, Q rising
     ax = axes[0, 1]
     j_pre = load_csv_cols(DATA / "task2/tran_jkff_ptd5.csv")
     j_post = load_csv_cols(DATA / "task2/tran_jkff_post.csv")
-    # First rising Q edge in the 10-edge sequence (near 15 ns)
     tq0 = find_rising_edge(j_pre["time_s"], j_pre["vq_V"], 5.0e-9)
     tclk = find_rising_edge(j_pre["time_s"], j_pre["vclk_V"], tq0 - 2e-9)
     tj_pre = (j_pre["time_s"] - tclk) * 1e12
     tj_post = (j_post["time_s"] - tclk) * 1e12
-    m1 = (tj_pre >= -30) & (tj_pre <= 360)
-    m2 = (tj_post >= -30) & (tj_post <= 360)
-    ax.plot(tj_pre[m1], j_pre["vclk_V"][m1], "--", color=C_BLK, lw=1.1, label="CLK")
-    ax.plot(tj_pre[m1], j_pre["vq_V"][m1], color=C_BLU, label="Schematic (138 ps)")
-    ax.plot(tj_post[m2], j_post["vq_V"][m2], color=C_VER, label="Post-layout (241 ps)")
-    ax.axhline(0.55, color=C_GRY, lw=0.6, ls="-.")
-    ax.annotate("+103 ps (+75%)", xy=(241, 0.55), xytext=(155, 0.74),
-                fontsize=7.3, color=C_VER, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=C_VER, lw=0.8))
+    m1, m2 = window(tj_pre, -30, 360), window(tj_post, -30, 360)
+    ref_line(ax)
+    ax.plot(tj_pre[m1], j_pre["vclk_V"][m1], color=C_BLK, lw=0.8, ls="--", label="CLK")
+    ax.plot(tj_pre[m1], j_pre["vq_V"][m1], color=C_BLU, label="Schematic")
+    ax.plot(tj_post[m2], j_post["vq_V"][m2], color=C_RED, label="Post-layout")
     ax.set_xlim(-30, 360)
-    ax.set_ylim(-0.08, 1.20)
-    ax.set_xlabel("Time from 50% CLK rising edge (ps)")
+    ax.set_ylim(-0.05, 1.18)
+    ax.set_xlabel("Time from CLK 50% rising edge (ps)")
     ax.set_ylabel("Voltage (V)")
-    ax.legend(frameon=False, loc="lower right")
-    style_ax(ax, "b", "Task 2: JKFF clock-to-Q (rising)")
+    ax.legend(**leg)
+    style_ax(ax, "(b)")
 
-    # --- Panel c: Task 3 BCD Q0 Rising Edge (Sch vs 1-Row vs 4-Row) ---
+    # (c) Task 3 BCD Q0 rising edge: schematic vs 1-row vs 4-row
     ax = axes[1, 0]
     c_pre = load_csv_cols(DATA / "task3/tran_bcd_pre.csv")
     c_1r = load_csv_cols(DATA / "task3/tran_bcd_post.csv")
     c_4r = load_csv_cols(DATA / "task3/tran_bcd_4row_post.csv")
-    # Pick a clean rising Q0 edge after 20 ns
     tq_c = find_rising_edge(c_pre["time_s"], c_pre["vq0_V"], 20.0e-9)
     tc0 = find_rising_edge(c_pre["time_s"], c_pre["vclk_V"], tq_c - 2e-9)
     tc_pre = (c_pre["time_s"] - tc0) * 1e12
     tc_1r = (c_1r["time_s"] - tc0) * 1e12
     tc_4r = (c_4r["time_s"] - tc0) * 1e12
-    m_pre = (tc_pre >= -40) & (tc_pre <= 500)
-    m_1r = (tc_1r >= -40) & (tc_1r <= 500)
-    m_4r = (tc_4r >= -40) & (tc_4r <= 500)
-    ax.plot(tc_4r[m_4r], c_4r["vclk_V"][m_4r], "--", color=C_BLK, lw=1.1, label="CLK")
-    ax.plot(tc_pre[m_pre], c_pre["vq0_V"][m_pre], color=C_BLU, label="Schematic (149 ps)")
-    ax.plot(tc_1r[m_1r], c_1r["vq0_V"][m_1r], color=C_VER, label="1-Row post (299 ps)")
-    ax.plot(tc_4r[m_4r], c_4r["vq0_V"][m_4r], color=C_GRN, lw=1.5, label="4-Row post (276 ps)")
-    ax.axhline(0.55, color=C_GRY, lw=0.6, ls="-.")
-    ax.annotate("−23 ps", xy=(276, 0.55), xytext=(190, 0.78),
-                fontsize=7.3, color=C_GRN, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=C_GRN, lw=0.8))
+    m_pre, m_1r, m_4r = (window(tc_pre, -40, 500), window(tc_1r, -40, 500),
+                         window(tc_4r, -40, 500))
+    ref_line(ax)
+    ax.plot(tc_4r[m_4r], c_4r["vclk_V"][m_4r], color=C_BLK, lw=0.8, ls="--", label="CLK")
+    ax.plot(tc_pre[m_pre], c_pre["vq0_V"][m_pre], color=C_BLU, label="Schematic")
+    ax.plot(tc_1r[m_1r], c_1r["vq0_V"][m_1r], color=C_RED, label="1-Row post")
+    ax.plot(tc_4r[m_4r], c_4r["vq0_V"][m_4r], color=C_GRN, label="4-Row post")
     ax.set_xlim(-40, 500)
-    ax.set_ylim(-0.08, 1.25)
-    ax.set_xlabel("Time from 50% CLK rising edge (ps)")
+    ax.set_ylim(-0.05, 1.18)
+    ax.set_xlabel("Time from CLK 50% rising edge (ps)")
     ax.set_ylabel("Voltage (V)")
-    ax.legend(frameon=False, loc="lower right")
-    style_ax(ax, "c", "Task 3: BCD Q0 transition (1-Row vs. 4-Row)")
+    ax.legend(**leg)
+    style_ax(ax, "(c)")
 
-    # --- Panel d: Task 3 Q0 Clock-Edge Crosstalk Zoom (Low Q0 at CLK rise) ---
+    # (d) Q0 held low at a CLK edge: clock-coupling spike, 1-row vs 4-row
     ax = axes[1, 1]
-    # Zoom into the first 120 ps after tc0 where Q0 is still low before toggling
-    mz_1r = (tc_1r >= -30) & (tc_1r <= 140)
-    mz_4r = (tc_4r >= -30) & (tc_4r <= 140)
-    ax.plot(tc_1r[mz_1r], c_1r["vq0_V"][mz_1r] * 1e3, color=C_VER, lw=1.4,
-            label="1-Row baseline (3.87 fF, 147 mV)")
-    ax.plot(tc_4r[mz_4r], c_4r["vq0_V"][mz_4r] * 1e3, color=C_GRN, lw=1.5,
-            label="4-Row bit-slice (0.00 fF, 1.3 mV)")
-    ax.axvline(0, color=C_BLK, lw=0.7, ls="--", alpha=0.6)
-    ax.text(-26, 92, "CLK\n50%", fontsize=6.9, color=C_BLK, alpha=0.75)
-    pk_idx = np.argmax(c_1r["vq0_V"][mz_1r])
-    pk_t = tc_1r[mz_1r][pk_idx]
-    pk_v = c_1r["vq0_V"][mz_1r][pk_idx] * 1e3
-    ax.annotate("−99% spike\n(147 → 1.3 mV native)", xy=(pk_t, pk_v), xytext=(48, 72),
-                fontsize=7.2, color=C_GRN, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=C_VER, lw=0.8))
+    mz_1r, mz_4r = window(tc_1r, -30, 140), window(tc_4r, -30, 140)
+    ax.axvline(0, color=C_REF, lw=0.5, ls=(0, (4, 3)), zorder=0)
+    ax.axhline(0, color=C_REF, lw=0.5, zorder=0)
+    ax.plot(tc_1r[mz_1r], c_1r["vq0_V"][mz_1r] * 1e3, color=C_RED, label="1-Row post")
+    ax.plot(tc_4r[mz_4r], c_4r["vq0_V"][mz_4r] * 1e3, color=C_GRN, label="4-Row post")
     ax.set_xlim(-30, 140)
     ax.set_ylim(-15, 175)
-    ax.set_xlabel("Time from 50% CLK rising edge (ps)")
-    ax.set_ylabel("Q0 voltage (mV)")
+    ax.set_xlabel("Time from CLK 50% rising edge (ps)")
+    ax.set_ylabel("$Q_0$ voltage (mV)")
     ax.legend(frameon=False, loc="upper right")
-    style_ax(ax, "d", "Task 3: Q0 clock-coupling spike suppression")
+    style_ax(ax, "(d)")
 
     out = DATA / "nature_waveforms.pdf"
-    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     print(f"Saved {out}")
 
 
 def make_summary():
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.25), dpi=300)
-    fig.subplots_adjust(left=0.08, right=0.98, top=0.86, bottom=0.18, wspace=0.25)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9), dpi=300)
+    fig.subplots_adjust(left=0.08, right=0.985, top=0.90, bottom=0.19, wspace=0.26)
+    bar = dict(edgecolor="none")
 
-    # --- Panel a: Delay & Minimum Period Across Hierarchy ---
+    # (a) Delay / minimum period across the hierarchy
     ax = axes[0]
-    labels = ["INV\ntpd", "NAND2\nworst tpd", "BUF\ntpd", "JKFF\ntcq (rise)", "BCD\nTmin"]
+    labels = ["INV\n$t_{\\mathrm{pd}}$", "NAND2\n$t_{\\mathrm{pd}}$", "BUF\n$t_{\\mathrm{pd}}$",
+              "JKFF\n$t_{\\mathrm{cq}}$", "BCD\n$T_{\\min}$"]
     theory = [46.0, 47.6, 24.7, 92.3, 131.3]
     schem = [51.9, 55.2, 38.8, 138.0, 206.0]
     post1 = [55.1, 59.2, 48.7, 241.0, 445.0]
     x = np.arange(len(labels))
-    w = 0.22
-
-    ax.bar(x - w, theory, w, color=C_SKY, label="Theory")
-    ax.bar(x, schem, w, color=C_BLU, label="Schematic")
-    ax.bar(x + w, post1, w, color=C_VER, label="Post-layout (1-row)")
-    # Add 4-Row Bit-Slice bar right next to BCD 1-row
-    ax.bar(x[-1] + 2 * w, 404.0, w, color=C_GRN, label="4-Row bit-slice")
-    ax.annotate("404 ps\n(−9.2%)", xy=(x[-1] + 2 * w, 404), xytext=(x[-1] - 1.35, 455),
-                fontsize=7.0, color=C_GRN, fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color=C_GRN, lw=0.8))
-
+    w = 0.2
+    # Three bars per group; the BCD group carries a fourth (4-row) bar,
+    # so it is re-centred to keep the group symmetric about its tick.
+    off3 = np.array([-1, 0, 1]) * w
+    off4 = np.array([-1.5, -0.5, 0.5, 1.5]) * w
+    for i in range(len(labels)):
+        off = off4 if i == len(labels) - 1 else off3
+        lab = i == 0
+        ax.bar(x[i] + off[0], theory[i], w, color=C_LBL, label="Theory" if lab else None, **bar)
+        ax.bar(x[i] + off[1], schem[i], w, color=C_BLU, label="Schematic" if lab else None, **bar)
+        ax.bar(x[i] + off[2], post1[i], w, color=C_RED, label="Post-layout" if lab else None, **bar)
+    ax.bar(x[-1] + off4[3], 404.0, w, color=C_GRN, label="4-Row post", **bar)
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
+    ax.tick_params(axis="x", length=0)
     ax.set_ylabel("Delay or minimum period (ps)")
-    ax.set_ylim(0, 535)
-    ax.legend(frameon=False, loc="upper left", ncol=1)
-    style_ax(ax, "a", "Timing across hierarchy (10 fF load)")
+    ax.set_ylim(0, 480)
+    ax.set_xlim(-0.55, len(labels) - 0.45)
+    ax.legend(frameon=False, loc="upper left")
+    style_ax(ax, "(a)")
 
-    # --- Panel b: Power Breakdown at 100 MHz (External Load vs Internal + Leakage note) ---
+    # (b) Average supply power at 100 MHz: external load + internal
     ax = axes[1]
-    # Read power_breakdown.csv
     pb = {}
     with open(DATA / "power_breakdown.csv", "r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            pb[(row["case"], row["view"])] = (float(row["load_uW"]), float(row["internal_est_uW"]), float(row["avg_uW"]))
-
+            pb[(row["case"], row["view"])] = (float(row["load_uW"]),
+                                              float(row["internal_est_uW"]))
     groups = [
-        ("INV", ("INV", "pre"), ("INV", "post")),
-        ("NAND2", ("NAND-B", "pre"), ("NAND-B", "post")),
-        ("BUF", ("BUF", "pre"), ("BUF", "post")),
-        ("JKFF*", ("Toggle", "pre"), ("Toggle", "post")),
-        ("BCD\n1-Row", ("BCD", "pre"), ("BCD", "post")),
+        ("INV", "INV"), ("NAND2", "NAND-B"), ("BUF", "BUF"),
+        ("JKFF", "Toggle"), ("BCD\n1-Row", "BCD"),
     ]
     x = np.arange(len(groups) + 1)
     w = 0.34
-
-    pre_load = [pb[g[1]][0] for g in groups]
-    pre_int = [pb[g[1]][1] for g in groups]
-    post_load = [pb[g[2]][0] for g in groups]
-    post_int = [pb[g[2]][1] for g in groups]
-
-    # Plot pre (left bar) and post (right bar) for groups 0..4
     xp = x[:-1]
-    ax.bar(xp - w / 2, pre_load, w, color=C_BLU, alpha=0.85, label=r"External load ($P_{\mathrm{load}}$)")
-    ax.bar(xp - w / 2, pre_int, w, bottom=pre_load, color=C_SKY, alpha=0.95, label="Internal, schematic")
-    ax.bar(xp + w / 2, post_load, w, color=C_BLU, alpha=0.85)
-    ax.bar(xp + w / 2, post_int, w, bottom=post_load, color=C_VER, alpha=0.90, label="Internal, post-layout")
+    pre = [pb[(k, "pre")] for _, k in groups]
+    post = [pb[(k, "post")] for _, k in groups]
+    pre_load, pre_int = zip(*pre)
+    post_load, post_int = zip(*post)
 
-    # Add 4-Row BCD post bar at x[-1]
+    ax.bar(xp - w / 2, pre_load, w, color=C_BLU, label="External load", **bar)
+    ax.bar(xp - w / 2, pre_int, w, bottom=pre_load, color=C_LBL, label="Internal (sch.)", **bar)
+    ax.bar(xp + w / 2, post_load, w, color=C_BLU, **bar)
+    ax.bar(xp + w / 2, post_int, w, bottom=post_load, color=C_RED, label="Internal (post)", **bar)
     bcd4_load = 1.089
     bcd4_int = 15.960 - 1.089 - 0.003
-    ax.bar(x[-1], bcd4_load, w, color=C_BLU, alpha=0.85)
-    ax.bar(x[-1], bcd4_int, w, bottom=bcd4_load, color=C_GRN, alpha=0.92, label="Internal, 4-Row post")
-    ax.text(x[-1], 16.3, "15.96", ha="center", va="bottom", fontsize=7.0, color=C_GRN, fontweight="bold")
-    ax.text(xp[-1] + w / 2, 16.6, "16.35", ha="center", va="bottom", fontsize=7.0, color=C_VER, fontweight="bold")
-
+    ax.bar(x[-1], bcd4_load, w, color=C_BLU, **bar)
+    ax.bar(x[-1], bcd4_int, w, bottom=bcd4_load, color=C_GRN, label="Internal (4-Row)", **bar)
     ax.set_xticks(x)
     ax.set_xticklabels([g[0] for g in groups] + ["BCD\n4-Row"])
-    ax.set_ylabel("Average supply power at 100 MHz (µW)")
-    ax.set_ylim(0, 19.2)
-    ax.legend(frameon=False, loc="upper left", fontsize=7.0)
-    ax.text(0.02, 0.56, "Static leakage < 3.3 nW\n(<0.05% of total; DC op)",
-            transform=ax.transAxes, fontsize=6.8, color="#444444",
-            bbox=dict(boxstyle="round,pad=0.25", fc="#F7F7F7", ec="#CCCCCC", lw=0.6))
-    style_ax(ax, "b", "Power decomposition (Sch. vs. Post)")
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel("Average power at 100 MHz ($\\mu$W)")
+    ax.set_ylim(0, 18)
+    ax.set_xlim(-0.55, len(x) - 0.45)
+    ax.legend(frameon=False, loc="upper left")
+    style_ax(ax, "(b)")
 
     out = DATA / "nature_summary.pdf"
-    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
     print(f"Saved {out}")
 
