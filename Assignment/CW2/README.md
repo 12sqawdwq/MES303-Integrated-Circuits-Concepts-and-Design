@@ -1,6 +1,6 @@
 # From a CMOS inverter to a synchronous BCD counter
 
-[Course home](../../README.md) · [Assignment brief](../Assignment_2.pdf) · [Marking criteria](../Assignment_2_Marking_Criteria.pdf) · [Report source](report.tex) · [Build the report](#report)
+[Course home](../../README.md) · [Standalone CW2 Showcase Repo](https://github.com/12sqawdwq/MES303TC-CW2-GPDK045-BCD-Counter) · [Assignment brief](../Assignment_2.pdf) · [Marking criteria](../Assignment_2_Marking_Criteria.pdf) · [Report source](report.tex) · [Build the report](#report)
 
 The counter still counts correctly after layout, but its minimum passing period grows from **206 to 445 ps**. A single inverter slows by only 6%. The difference becomes visible when four flip-flops share long clock and feedback routes.
 
